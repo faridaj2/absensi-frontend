@@ -124,9 +124,20 @@ function SlotRow({ s, isContinuation, isGroupStart }) {
       </div>
 
       {/* Status Kanan */}
-      <div className={`shrink-0 text-right text-xs tabular-nums ${statusColor} flex items-center justify-end gap-1.5`}>
-        {s.terabsen && <span className="h-1.5 w-1.5 rounded-full bg-status-success-text"></span>}
-        {statusText}
+      <div className="shrink-0 flex flex-col items-end gap-1">
+        <div className={`flex items-center gap-1.5 text-xs tabular-nums ${statusColor}`}>
+          {s.terabsen && <span className="h-1.5 w-1.5 rounded-full bg-status-success-text"></span>}
+          {statusText}
+        </div>
+        {s.terabsen && s.pencatat && (
+          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
+            s.pencatat === 'system' 
+              ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200' 
+              : 'bg-green-50 text-green-700 ring-1 ring-green-200'
+          }`}>
+            {s.pencatat === 'system' ? 'System' : 'Guru'}
+          </span>
+        )}
       </div>
     </li>
   );
