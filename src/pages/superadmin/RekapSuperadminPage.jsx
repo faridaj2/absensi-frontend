@@ -145,12 +145,26 @@ export default function RekapSuperadminPage() {
     for (const r of rows) {
       const uid = r.user?.id ?? r.user_id;
       if (!map.has(uid)) {
-        const instId = r.instansi_id ?? r.user?.instansi_id;
+        const names = [];
+        const addName = (nm) => {
+          if (nm && !names.includes(nm)) names.push(nm);
+        };
+        if (Array.isArray(r.user?.instansis)) {
+          for (const inst of r.user.instansis) {
+            addName(inst?.nama || (inst?.id ? instansiMap.get(String(inst.id)) : ''));
+          }
+        }
+        if (r.user?.instansi?.nama) addName(r.user.instansi.nama);
+        else if (r.user?.instansi_id) addName(instansiMap.get(String(r.user.instansi_id)));
+        if (r.instansi?.nama) addName(r.instansi.nama);
+        else if (r.instansi_id) addName(instansiMap.get(String(r.instansi_id)));
+
         map.set(uid, {
           id: uid,
           nama: r.user?.name || '-',
           role: r.user?.role || '-',
-          instansi: r.instansi?.nama || (instId ? instansiMap.get(String(instId)) : '') || '-',
+          instansis: names,
+          instansi: names.length > 0 ? names.join(', ') : '-',
         });
       }
     }
@@ -297,7 +311,22 @@ export default function RekapSuperadminPage() {
                           <td className="px-4 py-2.5 text-text-muted">{idx + 1}</td>
                           <td className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</td>
                           <td className="px-4 py-2.5 capitalize text-text-muted">{u.role}</td>
-                          <td className="px-4 py-2.5 text-text-muted">{u.instansi}</td>
+                          <td className="px-4 py-2.5 text-text-muted">
+                          {u.instansis?.length > 1 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {u.instansis.map((nm) => (
+                                <span
+                                  key={nm}
+                                  className="rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[11px] font-medium text-text-primary"
+                                >
+                                  {nm}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            u.instansi
+                          )}
+                        </td>
                           <td className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</td>
                           <td className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</td>
                           <td className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</td>
