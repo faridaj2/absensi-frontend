@@ -257,7 +257,13 @@ export default function RekapSuperadminPage() {
           <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 ring-1 ring-border-subtle">
             Total Pegawai/Guru: <b className="ml-1 text-text-primary">{rekapUsers.length}</b>
           </span>
-          <span className="inline-flex items-center rounded-full bg-status-success-bg px-3 py-1 text-status-success-text ring-1 ring-status-success-text/20">
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 ring-1 ${
+              totals.persen > 75
+                ? 'bg-status-success-bg text-status-success-text ring-status-success-text/20'
+                : 'bg-status-danger-bg text-status-danger-text ring-status-danger-text/20'
+            }`}
+          >
             Kehadiran Keseluruhan: <b className="ml-1">{formatPersen(totals.hadir, totals.total)}</b>
           </span>
         </div>
@@ -301,10 +307,8 @@ export default function RekapSuperadminPage() {
                   <tbody>
                     {rekapUsers.map((u, idx) => {
                       const badgeCls =
-                        u.persen >= 80
+                        u.persen > 75
                           ? 'bg-status-success-bg text-status-success-text ring-status-success-text/20'
-                          : u.persen >= 60
-                          ? 'bg-status-warning-bg text-status-warning-text ring-status-warning-text/20'
                           : 'bg-status-danger-bg text-status-danger-text ring-status-danger-text/20';
                       return (
                         <tr key={u.id} className="border-t border-border-subtle">
@@ -394,7 +398,11 @@ export default function RekapSuperadminPage() {
                               </td>
                             );
                           })}
-                          <td className="px-2.5 py-1.5 text-center font-semibold text-text-primary">
+                          <td
+                            className={`px-2.5 py-1.5 text-center font-semibold ${
+                              u.persen > 75 ? 'text-status-success-text' : 'text-status-danger-text'
+                            }`}
+                          >
                             {formatPersen(u.hadir, u.total)}
                           </td>
                         </tr>
