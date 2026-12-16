@@ -45,6 +45,12 @@ function fmtLong(iso) {
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+function formatPersen(hadir, total) {
+  if (!total) return '0%';
+  const pct = (hadir / total) * 100;
+  return `${Number.isInteger(pct) ? pct : pct.toFixed(1).replace('.', ',')}%`;
+}
+
 function summarizeCell(items) {
   if (!items || items.length === 0) return { kode: '-', cls: 'text-text-muted/50' };
   let adaMasuk = false;
@@ -162,24 +168,30 @@ export default function RekapSuperadminPage() {
           else if (info.kode === 'S') sakit += 1;
           else if (info.kode === 'A') alpa += 1;
         }
-        return { ...u, hadir, izin, sakit, alpa, total: hadir + izin + sakit + alpa };
+        const total = hadir + izin + sakit + alpa;
+        const persen = total > 0 ? (hadir / total) * 100 : 0;
+        return { ...u, hadir, izin, sakit, alpa, total, persen };
       })
       .sort((a, b) => a.nama.localeCompare(b.nama));
   }, [rows, tanggalList, cellMap, instansiMap]);
 
-  const totals = useMemo(
-    () =>
-      rekapUsers.reduce(
-        (acc, u) => ({
-          hadir: acc.hadir + u.hadir,
-          izin: acc.izin + u.izin,
-          sakit: acc.sakit + u.sakit,
-          alpa: acc.alpa + u.alpa,
-        }),
-        { hadir: 0, izin: 0, sakit: 0, alpa: 0 }
-      ),
-    [rekapUsers]
-  );
+  const totals = useMemo(() => {
+    const sum = rekapUsers.reduce(
+      (acc, u) => ({
+        hadir: acc.hadir + u.hadir,
+        izin: acc.izin + u.izin,
+        sakit: acc.sakit + u.sakit,
+        alpa: acc.alpa + u.alpa,
+      }),
+      { hadir: 0, izin: 0, sakit: 0, alpa: 0 }
+    );
+    const totalAll = sum.hadir + sum.izin + sum.sakit + sum.alpa;
+    return {
+      ...sum,
+      total: totalAll,
+      persen: totalAll > 0 ? (sum.hadir / totalAll) * 100 : 0,
+    };
+  }, [rekapUsers]);
 
   const selectedInstansiLabel = instansiId
     ? instansiMap.get(String(instansiId)) || 'Instansi Terpilih'
@@ -231,6 +243,9 @@ export default function RekapSuperadminPage() {
           <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 ring-1 ring-border-subtle">
             Total Pegawai/Guru: <b className="ml-1 text-text-primary">{rekapUsers.length}</b>
           </span>
+          <span className="inline-flex items-center rounded-full bg-status-success-bg px-3 py-1 text-status-success-text ring-1 ring-status-success-text/20">
+            Kehadiran Keseluruhan: <b className="ml-1">{formatPersen(totals.hadir, totals.total)}</b>
+          </span>
         </div>
       )}
 
@@ -255,7 +270,7 @@ export default function RekapSuperadminPage() {
             <div className="space-y-6">
               {/* Tabel Ringkasan */}
               <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                <table className="w-full min-w-[640px] text-sm">
+                <table className="w-full min-w-[700px] text-sm">
                   <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
                     <tr>
                       <th className="px-4 py-3 font-medium">No</th>
@@ -266,21 +281,35 @@ export default function RekapSuperadminPage() {
                       <th className="px-3 py-3 text-center font-medium text-status-warning-text">Izin</th>
                       <th className="px-3 py-3 text-center font-medium text-status-info-text">Sakit</th>
                       <th className="px-3 py-3 text-center font-medium text-status-danger-text">Alpa</th>
+                      <th className="px-3 py-3 text-center font-medium text-text-primary">Kehadiran</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {rekapUsers.map((u, idx) => (
-                      <tr key={u.id} className="border-t border-border-subtle">
-                        <td className="px-4 py-2.5 text-text-muted">{idx + 1}</td>
-                        <td className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</td>
-                        <td className="px-4 py-2.5 capitalize text-text-muted">{u.role}</td>
-                        <td className="px-4 py-2.5 text-text-muted">{u.instansi}</td>
-                        <td className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</td>
-                        <td className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</td>
-                        <td className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</td>
-                        <td className="px-3 py-2.5 text-center font-semibold text-status-danger-text">{u.alpa}</td>
-                      </tr>
-                    ))}
+                    {rekapUsers.map((u, idx) => {
+                      const badgeCls =
+                        u.persen >= 80
+                          ? 'bg-status-success-bg text-status-success-text ring-status-success-text/20'
+                          : u.persen >= 60
+                          ? 'bg-status-warning-bg text-status-warning-text ring-status-warning-text/20'
+                          : 'bg-status-danger-bg text-status-danger-text ring-status-danger-text/20';
+                      return (
+                        <tr key={u.id} className="border-t border-border-subtle">
+                          <td className="px-4 py-2.5 text-text-muted">{idx + 1}</td>
+                          <td className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</td>
+                          <td className="px-4 py-2.5 capitalize text-text-muted">{u.role}</td>
+                          <td className="px-4 py-2.5 text-text-muted">{u.instansi}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold text-status-danger-text">{u.alpa}</td>
+                          <td className="px-3 py-2.5 text-center">
+                            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${badgeCls}`}>
+                              {formatPersen(u.hadir, u.total)}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                   <tfoot>
                     <tr className="border-t-2 border-border-strong bg-surface font-semibold">
@@ -289,6 +318,9 @@ export default function RekapSuperadminPage() {
                       <td className="px-3 py-2.5 text-center text-status-warning-text">{totals.izin}</td>
                       <td className="px-3 py-2.5 text-center text-status-info-text">{totals.sakit}</td>
                       <td className="px-3 py-2.5 text-center text-status-danger-text">{totals.alpa}</td>
+                      <td className="px-3 py-2.5 text-center text-text-primary">
+                        {formatPersen(totals.hadir, totals.total)}
+                      </td>
                     </tr>
                   </tfoot>
                 </table>
@@ -314,6 +346,9 @@ export default function RekapSuperadminPage() {
                             </th>
                           );
                         })}
+                        <th className="px-2.5 py-2 text-center text-[10px] uppercase tracking-wide">
+                          % Hadir
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -330,12 +365,15 @@ export default function RekapSuperadminPage() {
                               </td>
                             );
                           })}
+                          <td className="px-2.5 py-1.5 text-center font-semibold text-text-primary">
+                            {formatPersen(u.hadir, u.total)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   <div className="border-t border-border-subtle bg-surface px-3 py-1.5 text-[11px] text-text-muted">
-                    Kode: <b>H</b>=Hadir, <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa
+                    Kode: <b>H</b>=Hadir, <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa · Persentase dihitung dari <b>Hadir ÷ (Hadir + Izin + Sakit + Alpa)</b>
                   </div>
                 </div>
               )}
