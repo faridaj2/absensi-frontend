@@ -59,5 +59,11 @@ export async function updateUser(id, payload) {
 }
 
 export async function deleteUser(id) {
-  await apiClient.delete(`/users/${id}`);
+  const { data } = await apiClient.delete(`/users/${id}`);
+  return data;
+}
+
+export async function attachExistingUser(payload) {
+  const { data } = await apiClient.post('/users/attach', payload);
+  return data.data;
 }

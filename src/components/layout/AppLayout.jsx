@@ -72,6 +72,55 @@ function Ornament({ className = '' }) {
   );
 }
 
+/* ====== Switcher Instansi Aktif ====== */
+function InstansiSwitcher({ user, onSwitch }) {
+  const [busy, setBusy] = useState(false);
+  const instansis = user?.instansis || [];
+
+  if (!user || user.role === 'superadmin') return null;
+  if (instansis.length <= 1) {
+    if (!user.instansi?.nama) return null;
+    return (
+      <div className="mx-2 mt-2 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5">
+        <p className="text-[9px] font-semibold uppercase tracking-widest text-text-muted">Instansi</p>
+        <p className="truncate text-xs font-medium text-text-primary">{user.instansi.nama}</p>
+      </div>
+    );
+  }
+
+  async function handleChange(e) {
+    const nextId = Number(e.target.value);
+    if (!nextId || nextId === user.instansi_id || busy) return;
+    setBusy(true);
+    try {
+      await onSwitch(nextId);
+      window.location.reload();
+    } catch {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-2 mt-2 rounded-xl border border-gold-500/40 bg-surface px-2.5 py-1.5">
+      <label className="block text-[9px] font-semibold uppercase tracking-widest text-gold-700">
+        Instansi Aktif ({instansis.length})
+      </label>
+      <select
+        value={user.instansi_id || ''}
+        onChange={handleChange}
+        disabled={busy}
+        className="mt-0.5 w-full cursor-pointer truncate bg-transparent text-xs font-semibold text-text-primary focus:outline-none"
+      >
+        {instansis.map((inst) => (
+          <option key={inst.id} value={inst.id} className="bg-surface-card text-text-primary">
+            {inst.nama}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 /* ====== PWA Install Button ====== */
 function InstallPwaButton() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -197,7 +246,7 @@ function SidebarItem({ to, icon, label, onNavigate }) {
   );
 }
 
-function SidebarContent({ role, onLogout, onNavigate }) {
+function SidebarContent({ role, user, onSwitchInstansi, onLogout, onNavigate }) {
   const items = NAV[role] || [];
   const [openPengaturan, setOpenPengaturan] = useState(false);
   const { theme, toggle } = useTheme();
@@ -216,6 +265,8 @@ function SidebarContent({ role, onLogout, onNavigate }) {
             <span className="block text-[10px] uppercase tracking-widest text-text-muted">Darussalam 2</span>
           </div>
         </div>
+
+        <InstansiSwitcher user={user} onSwitch={onSwitchInstansi} />
 
         <Ornament className="my-2 px-2" />
       </div>
@@ -347,6 +398,9 @@ function TopBar({ user, role }) {
           </div>
           <div className="hidden leading-tight lg:block">
             <p className="text-sm font-medium text-text-primary">{ROLE_LABEL[role] || role}</p>
+            {user?.instansi?.nama && (
+              <p className="max-w-[140px] truncate text-[11px] text-text-muted">{user.instansi.nama}</p>
+            )}
           </div>
         </div>
       </div>
@@ -355,7 +409,7 @@ function TopBar({ user, role }) {
 }
 
 export default function AppLayout() {
-  const { user, role, logout } = useAuth();
+  const { user, role, logout, switchInstansi } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -376,7 +430,7 @@ export default function AppLayout() {
       <div className="relative flex min-h-[calc(100vh-1rem)] gap-3 sm:min-h-[calc(100vh-1.5rem)]">
         {/* Sidebar desktop */}
         <aside className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 lg:block">
-          <SidebarContent role={role} user={user} onLogout={handleLogout} />
+          <SidebarContent role={role} user={user} onSwitchInstansi={switchInstansi} onLogout={handleLogout} />
         </aside>
 
         {/* Sidebar mobile overlay */}
@@ -395,6 +449,7 @@ export default function AppLayout() {
           <SidebarContent
             role={role}
             user={user}
+            onSwitchInstansi={switchInstansi}
             onLogout={handleLogout}
             onNavigate={() => setOpen(false)}
           />

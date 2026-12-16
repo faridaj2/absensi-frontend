@@ -10,8 +10,8 @@ export async function laporanSiswa(params = {}) {
   return data.data;
 }
 
-export async function filterLaporanSiswa() {
-  const { data } = await apiClient.get('/laporan/siswa/filter');
+export async function filterLaporanSiswa(params = {}) {
+  const { data } = await apiClient.get('/laporan/siswa/filter', { params });
   return data;
 }
 

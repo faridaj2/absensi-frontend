@@ -277,7 +277,9 @@ export default function RekapGuruPanel({ dari, sampai, instansiId, guruId }) {
             </Card>
           )}
 
-          {null}
+          <div className="rounded-lg border border-border-subtle bg-surface-card px-3 py-2 text-[11px] text-text-muted">
+            <b className="text-text-secondary">Keterangan:</b> Guru yang tidak mengabsen siswa atau tidak masuk mengajar, maka JP-nya dihitung untuk <b className="text-text-secondary">guru pengganti/badal</b> yang mengajar pada jam tersebut. Jam yang tidak diabsen (terisi otomatis oleh sistem) dianggap <b className="text-text-secondary">jam kosong</b> dan tidak dihitung sebagai realisasi JP.
+          </div>
         </>
       )}
     </div>

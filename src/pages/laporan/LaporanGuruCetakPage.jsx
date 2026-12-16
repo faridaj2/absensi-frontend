@@ -292,6 +292,11 @@ export default function LaporanGuruCetakPage() {
 
 
 
+            {/* KETERANGAN */}
+            <div className="lg-legend">
+              Keterangan: Guru yang tidak mengabsen siswa atau tidak masuk mengajar, maka JP-nya dihitung untuk <b>guru pengganti/badal</b> yang mengajar pada jam tersebut. Jam yang tidak diabsen (terisi otomatis oleh sistem) dianggap <b>jam kosong</b> dan tidak dihitung sebagai realisasi JP.
+            </div>
+
             {/* TANDA TANGAN */}
             <div className="lp-ttd">
               <div className="lp-ttd-col">

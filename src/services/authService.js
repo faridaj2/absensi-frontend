@@ -24,6 +24,11 @@ export async function updatePassword(payload) {
   return data;
 }
 
+export async function switchInstansi(instansiId) {
+  const { data } = await apiClient.post('/switch-instansi', { instansi_id: instansiId });
+  return data.data;
+}
+
 export async function checkSetup() {
   const { data } = await apiClient.get('/setup/check');
   return data.setup_required;

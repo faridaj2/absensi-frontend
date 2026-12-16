@@ -61,10 +61,17 @@ export function AuthProvider({ children }) {
     return u;
   }
 
+  async function switchInstansi(instansiId) {
+    const u = await authService.switchInstansi(instansiId);
+    localStorage.setItem('user', JSON.stringify(u));
+    setUser(u);
+    return u;
+  }
+
   const role = user?.role || null;
 
   return (
-    <AuthContext.Provider value={{ user, role, loading, login, logout, updateProfile }}>
+    <AuthContext.Provider value={{ user, role, loading, login, logout, updateProfile, switchInstansi }}>
       {children}
     </AuthContext.Provider>
   );

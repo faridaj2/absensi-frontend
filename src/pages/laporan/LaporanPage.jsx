@@ -403,14 +403,6 @@ export default function LaporanPage() {
     if (role === 'superadmin') {
       listInstansi().then(setInstansi);
     }
-    if (role === 'guru' || role === 'admin') {
-      filterLaporanSiswa()
-        .then((res) => {
-          setKelasOptions(res.kelas || []);
-          setMapelOptions(res.mapel || []);
-        })
-        .catch(() => {});
-    }
     if (role === 'admin' || role === 'superadmin') {
       listUsers()
         .then((users) => {
@@ -419,6 +411,18 @@ export default function LaporanPage() {
         .catch(() => {});
     }
   }, [role]);
+
+  useEffect(() => {
+    if (role !== 'guru' && role !== 'admin' && role !== 'superadmin') return;
+    filterLaporanSiswa(role === 'superadmin' && instansiId ? { instansi_id: instansiId } : {})
+      .then((res) => {
+        setKelasOptions(res.kelas || []);
+        setMapelOptions(res.mapel || []);
+        setKelasId('');
+        setMapelId('');
+      })
+      .catch(() => {});
+  }, [role, instansiId]);
 
   const sesiGroups = useMemo(() => {
     if (rows.length === 0) return [];
@@ -638,7 +642,7 @@ export default function LaporanPage() {
               />
             </Field>
           )}
-          {mode === 'siswa' && (role === 'guru' || role === 'admin') && (
+          {mode === 'siswa' && (
             <Field label="Kelas">
               <SelectInput
                 value={kelasId}
@@ -648,7 +652,7 @@ export default function LaporanPage() {
               />
             </Field>
           )}
-          {mode === 'siswa' && (role === 'guru' || role === 'admin') && (
+          {mode === 'siswa' && (
             <Field label="Mata Pelajaran">
               <SelectInput
                 value={mapelId}

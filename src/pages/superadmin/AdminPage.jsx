@@ -10,7 +10,7 @@ import {
 import { extractError } from '../../services/apiClient';
 import { useToast } from '../../contexts/ToastContext';
 
-const EMPTY = { name: '', email: '', password: '', role: 'admin', instansi_id: '' };
+const EMPTY = { name: '', email: '', password: '', role: 'admin', instansi_id: '', instansi_ids: [] };
 
 export default function AdminPage() {
   const toast = useToast();
@@ -39,26 +39,48 @@ export default function AdminPage() {
 
   function openEdit(row) {
     setEditing(row);
+    const linkedIds = (row.instansis?.length ? row.instansis : (row.instansi ? [row.instansi] : []))
+      .map((x) => String(x.id));
     setForm({
       name: row.name,
       email: row.email,
       password: '',
       role: row.role || 'admin',
-      instansi_id: row.instansi_id ? String(row.instansi_id) : '',
+      instansi_id: row.instansi_id ? String(row.instansi_id) : (linkedIds[0] || ''),
+      instansi_ids: linkedIds,
     });
     setOpen(true);
   }
 
+  function toggleInstansi(idStr) {
+    setForm((prev) => {
+      const exists = prev.instansi_ids.includes(idStr);
+      const nextIds = exists
+        ? prev.instansi_ids.filter((x) => x !== idStr)
+        : [...prev.instansi_ids, idStr];
+      const nextPrimary = nextIds.includes(prev.instansi_id) ? prev.instansi_id : (nextIds[0] || '');
+      return { ...prev, instansi_ids: nextIds, instansi_id: nextPrimary };
+    });
+  }
+
   async function submit(e) {
     e.preventDefault();
+    if (form.role === 'admin' && form.instansi_ids.length === 0) {
+      toast.error('Pilih minimal satu instansi untuk admin.');
+      return;
+    }
     setLoading(true);
-    const payload = { ...form, instansi_id: form.instansi_id || null };
+    const payload = {
+      name: form.name,
+      email: form.email,
+      role: form.role,
+      instansi_id: form.role === 'admin' ? (form.instansi_id || form.instansi_ids[0] || null) : null,
+      instansi_ids: form.role === 'admin' ? form.instansi_ids.map(Number) : [],
+      ...(form.password ? { password: form.password } : {}),
+    };
     try {
       if (editing) {
-        await updateAdmin(
-          editing.id,
-          form.password ? payload : { ...payload, password: undefined }
-        );
+        await updateAdmin(editing.id, payload);
         toast.success('Admin diperbarui.');
       } else {
         await createAdmin(payload);
@@ -114,24 +136,40 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 font-medium text-text-primary">{r.name}</td>
-                    <td className="px-4 py-3 text-text-muted">
-                       <span className={`px-2 py-1 rounded text-xs font-semibold ${r.role === 'superadmin' ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-text-secondary'}`}>
-                         {r.role === 'superadmin' ? 'Superadmin' : 'Admin'}
-                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-text-muted">{r.email}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.instansi?.nama || '-'}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Button>
-                        <Button variant="ghost" size="sm" onClick={() => remove(r)}>Hapus</Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {rows.map((r) => {
+                  const listInst = r.instansis?.length ? r.instansis : (r.instansi ? [r.instansi] : []);
+                  return (
+                    <tr key={r.id} className="border-t border-border-subtle">
+                      <td className="px-4 py-3 font-medium text-text-primary">{r.name}</td>
+                      <td className="px-4 py-3 text-text-muted">
+                        <span className={`rounded px-2 py-1 text-xs font-semibold ${r.role === 'superadmin' ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-text-secondary'}`}>
+                          {r.role === 'superadmin' ? 'Superadmin' : 'Admin'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-text-muted">{r.email}</td>
+                      <td className="px-4 py-3 text-text-muted">
+                        {listInst.length === 0 ? '-' : (
+                          <div className="flex flex-wrap gap-1">
+                            {listInst.map((inst) => (
+                              <span
+                                key={inst.id}
+                                className="rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[11px] text-text-muted"
+                              >
+                                {inst.nama}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Button>
+                          <Button variant="ghost" size="sm" onClick={() => remove(r)}>Hapus</Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -189,15 +227,30 @@ export default function AdminPage() {
             />
           </Field>
           {form.role === 'admin' && (
-          <Field label="Instansi">
-            <SelectInput
-              value={form.instansi_id}
-              onChange={(e) => setForm({ ...form, instansi_id: e.target.value })}
-              placeholder="Pilih instansi"
-              options={instansi.map((i) => ({ value: String(i.id), label: i.nama }))}
-              required
-            />
-          </Field>
+            <div className="sm:col-span-2">
+              <Field label="Instansi yang Dikelola (bisa lebih dari satu)">
+                <div className="grid gap-2 rounded-xl border border-border-subtle bg-surface p-3 sm:grid-cols-2">
+                  {instansi.map((i) => {
+                    const idStr = String(i.id);
+                    const checked = form.instansi_ids.includes(idStr);
+                    return (
+                      <label
+                        key={i.id}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-text-primary transition hover:bg-surface-card"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleInstansi(idStr)}
+                          className="h-4 w-4 rounded border-border-subtle accent-brand-800"
+                        />
+                        <span className="truncate">{i.nama}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </Field>
+            </div>
           )}
         </form>
       </Modal>

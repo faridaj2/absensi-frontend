@@ -35,7 +35,6 @@ export default function InstansiPage() {
   const [mapKey, setMapKey] = useState(0);
   const initialRef = useRef(true);
   const [kodeFormal, setKodeFormal] = useState([]);
-  const [kodeDiniyah, setKodeDiniyah] = useState([]);
   const [kodeLoading, setKodeLoading] = useState(false);
 
   async function load() {
@@ -46,8 +45,14 @@ export default function InstansiPage() {
     setKodeLoading(true);
     try {
       const res = await listKodeAdmin();
-      setKodeFormal((res.formal || []).map((g) => ({ value: g.key, label: g.label })));
-      setKodeDiniyah((res.diniyah || []).map((g) => ({ value: g.key, label: g.label })));
+      const filteredFormal = (res.formal || [])
+        .filter((g) => {
+          const key = String(g.key || '').toLowerCase();
+          const label = String(g.label || '').toLowerCase();
+          return !key.includes('lulus') && !label.includes('lulus');
+        })
+        .map((g) => ({ value: g.key, label: g.label }));
+      setKodeFormal(filteredFormal);
     } catch (err) {
       toast.error(extractError(err));
     } finally {
@@ -60,13 +65,8 @@ export default function InstansiPage() {
     loadKodeAdmin();
   }, []);
 
-  function kodeOptions(jenis) {
-    return jenis === 'diniyah' ? kodeDiniyah : kodeFormal;
-  }
-
   function openCreate() {
-    const list = kodeOptions('formal');
-    setForm({ ...EMPTY, kode_admin: list[0]?.value || '' });
+    setForm({ ...EMPTY, kode_admin: kodeFormal[0]?.value || '' });
     setEditing(null);
     setMapKey((k) => k + 1);
     initialRef.current = true;
@@ -75,7 +75,6 @@ export default function InstansiPage() {
 
   function openEdit(row) {
     const jenis = row.jenis_kelas_siswa || 'formal';
-    const list = kodeOptions(jenis);
     setEditing(row);
     setForm({
       nama: row.nama,
@@ -83,7 +82,7 @@ export default function InstansiPage() {
       alamat: row.alamat || '',
       mode_absensi_siswa: row.mode_absensi_siswa,
       jenis_kelas_siswa: jenis,
-      kode_admin: row.kode_admin || list[0]?.value || '',
+      kode_admin: jenis === 'formal' ? (row.kode_admin || kodeFormal[0]?.value || '') : '',
       latitude: row.latitude != null ? String(row.latitude) : '',
       longitude: row.longitude != null ? String(row.longitude) : '',
       radius_meter: row.radius_meter != null ? String(row.radius_meter) : '50',
@@ -134,7 +133,7 @@ export default function InstansiPage() {
         alamat: form.alamat,
         mode_absensi_siswa: form.mode_absensi_siswa,
         jenis_kelas_siswa: form.jenis_kelas_siswa,
-        kode_admin: form.kode_admin,
+        kode_admin: form.jenis_kelas_siswa === 'formal' ? form.kode_admin : null,
         latitude: form.latitude,
         longitude: form.longitude,
         radius_meter: Number(form.radius_meter),
@@ -277,28 +276,35 @@ export default function InstansiPage() {
               />
             </Field>
           </div>
-          <Field label="Jenis Kelas Siswa">
-            <SelectInput
-              value={form.jenis_kelas_siswa}
-              onChange={(e) => {
-                const jenis = e.target.value;
-                const list = kodeOptions(jenis);
-                setForm({ ...form, jenis_kelas_siswa: jenis, kode_admin: list[0]?.value || '' });
-              }}
-              options={[
-                { value: 'formal', label: 'Formal' },
-                { value: 'diniyah', label: 'Diniyah' },
-              ]}
-            />
-          </Field>
-          <Field label={kodeLoading ? 'Kode Admin (memuat...)' : 'Kode Admin (unit kelas)'}>
-            <SelectInput
-              value={form.kode_admin}
-              onChange={(e) => setForm({ ...form, kode_admin: e.target.value })}
-              placeholder={kodeOptions(form.jenis_kelas_siswa).length === 0 ? 'Tidak ada opsi' : 'Pilih unit'}
-              options={kodeOptions(form.jenis_kelas_siswa)}
-            />
-          </Field>
+          <div className={form.jenis_kelas_siswa === 'formal' ? '' : 'sm:col-span-2'}>
+            <Field label="Jenis Kelas Siswa">
+              <SelectInput
+                value={form.jenis_kelas_siswa}
+                onChange={(e) => {
+                  const jenis = e.target.value;
+                  setForm({
+                    ...form,
+                    jenis_kelas_siswa: jenis,
+                    kode_admin: jenis === 'formal' ? (kodeFormal[0]?.value || '') : '',
+                  });
+                }}
+                options={[
+                  { value: 'formal', label: 'Formal' },
+                  { value: 'diniyah', label: 'Diniyah' },
+                ]}
+              />
+            </Field>
+          </div>
+          {form.jenis_kelas_siswa === 'formal' && (
+            <Field label={kodeLoading ? 'Kode Admin (memuat...)' : 'Kode Admin (unit kelas)'}>
+              <SelectInput
+                value={form.kode_admin}
+                onChange={(e) => setForm({ ...form, kode_admin: e.target.value })}
+                placeholder={kodeFormal.length === 0 ? 'Tidak ada opsi' : 'Pilih unit'}
+                options={kodeFormal}
+              />
+            </Field>
+          )}
 
           <div className="sm:col-span-2 mt-2 border-t border-border-subtle pt-4">
             <h3 className="mb-3 text-sm font-semibold text-text-primary">Titik Lokasi Absen</h3>
