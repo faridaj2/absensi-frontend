@@ -1,0 +1,348 @@
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader, Card, Button, Field, SelectInput, DateField, todayStr } from '../../components/ui';
+import { listInstansi } from '../../services/masterService';
+import { laporanPegawai } from '../../services/laporanService';
+import { extractError } from '../../services/apiClient';
+import { useToast } from '../../contexts/ToastContext';
+
+const HARI_LABEL = ['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+function firstDayOfMonthStr() {
+  const now = todayStr();
+  return `${now.slice(0, 7)}-01`;
+}
+
+function buildDateRange(dari, sampai) {
+  if (!dari || !sampai) return [];
+  const start = new Date(`${dari}T00:00:00`);
+  const end = new Date(`${sampai}T00:00:00`);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return [];
+  const [from, to] = start <= end ? [start, end] : [end, start];
+  const list = [];
+  const cur = new Date(from);
+  let guard = 0;
+  while (cur <= to && guard < 366) {
+    const y = cur.getFullYear();
+    const m = String(cur.getMonth() + 1).padStart(2, '0');
+    const d = String(cur.getDate()).padStart(2, '0');
+    list.push(`${y}-${m}-${d}`);
+    cur.setDate(cur.getDate() + 1);
+    guard += 1;
+  }
+  return list;
+}
+
+function fmtShort(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+}
+
+function fmtLong(iso) {
+  if (!iso) return '-';
+  const d = new Date(`${iso}T00:00:00`);
+  if (isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function summarizeCell(items) {
+  if (!items || items.length === 0) return { kode: '-', cls: 'text-text-muted/50' };
+  let adaMasuk = false;
+  let ket = null;
+  for (const r of items) {
+    if (String(r.jenis || '').toLowerCase() === 'masuk') adaMasuk = true;
+    if (r.keterangan) ket = String(r.keterangan).toLowerCase();
+  }
+  if (ket === 'izin') return { kode: 'I', cls: 'text-status-warning-text font-semibold' };
+  if (ket === 'sakit') return { kode: 'S', cls: 'text-status-info-text font-semibold' };
+  if (ket === 'alpa') return { kode: 'A', cls: 'text-status-danger-text font-bold' };
+  if (adaMasuk) return { kode: 'H', cls: 'text-status-success-text font-semibold' };
+  return { kode: 'A', cls: 'text-status-danger-text font-bold' };
+}
+
+export default function RekapSuperadminPage() {
+  const toast = useToast();
+  const [tanggalAwal, setTanggalAwal] = useState(firstDayOfMonthStr);
+  const [tanggalAkhir, setTanggalAkhir] = useState(todayStr);
+  const [instansiId, setInstansiId] = useState('');
+  const [instansiList, setInstansiList] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [loadedOnce, setLoadedOnce] = useState(false);
+
+  useEffect(() => {
+    listInstansi()
+      .then((list) => setInstansiList(list || []))
+      .catch((err) => toast.error(extractError(err)));
+  }, []);
+
+  async function handleTampilkan(e) {
+    if (e) e.preventDefault();
+    if (!tanggalAwal || !tanggalAkhir) {
+      toast.error('Silakan pilih tanggal awal dan tanggal akhir.');
+      return;
+    }
+    if (tanggalAwal > tanggalAkhir) {
+      toast.error('Tanggal awal tidak boleh lebih besar dari tanggal akhir.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const params = {
+        dari: tanggalAwal,
+        sampai: tanggalAkhir,
+      };
+      if (instansiId) {
+        params.instansi_id = instansiId;
+      }
+      const data = await laporanPegawai(params);
+      setRows(data || []);
+      setLoadedOnce(true);
+      if (!data || data.length === 0) {
+        toast.info('Tidak ada data rekap pada rentang tanggal tersebut.');
+      }
+    } catch (err) {
+      setRows([]);
+      toast.error(`Gagal memuat rekap: ${extractError(err)}`);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const instansiMap = useMemo(() => {
+    const m = new Map();
+    for (const inst of instansiList) {
+      m.set(String(inst.id), inst.nama);
+    }
+    return m;
+  }, [instansiList]);
+
+  const tanggalList = useMemo(
+    () => buildDateRange(tanggalAwal, tanggalAkhir),
+    [tanggalAwal, tanggalAkhir]
+  );
+
+  const cellMap = useMemo(() => {
+    const map = new Map();
+    for (const r of rows) {
+      const uid = r.user?.id ?? r.user_id;
+      const key = `${uid}|${r.tanggal}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(r);
+    }
+    return map;
+  }, [rows]);
+
+  const rekapUsers = useMemo(() => {
+    const map = new Map();
+    for (const r of rows) {
+      const uid = r.user?.id ?? r.user_id;
+      if (!map.has(uid)) {
+        const instId = r.instansi_id ?? r.user?.instansi_id;
+        map.set(uid, {
+          id: uid,
+          nama: r.user?.name || '-',
+          role: r.user?.role || '-',
+          instansi: r.instansi?.nama || (instId ? instansiMap.get(String(instId)) : '') || '-',
+        });
+      }
+    }
+
+    return Array.from(map.values())
+      .map((u) => {
+        let hadir = 0;
+        let izin = 0;
+        let sakit = 0;
+        let alpa = 0;
+        for (const tgl of tanggalList) {
+          const info = summarizeCell(cellMap.get(`${u.id}|${tgl}`));
+          if (info.kode === 'H') hadir += 1;
+          else if (info.kode === 'I') izin += 1;
+          else if (info.kode === 'S') sakit += 1;
+          else if (info.kode === 'A') alpa += 1;
+        }
+        return { ...u, hadir, izin, sakit, alpa, total: hadir + izin + sakit + alpa };
+      })
+      .sort((a, b) => a.nama.localeCompare(b.nama));
+  }, [rows, tanggalList, cellMap, instansiMap]);
+
+  const totals = useMemo(
+    () =>
+      rekapUsers.reduce(
+        (acc, u) => ({
+          hadir: acc.hadir + u.hadir,
+          izin: acc.izin + u.izin,
+          sakit: acc.sakit + u.sakit,
+          alpa: acc.alpa + u.alpa,
+        }),
+        { hadir: 0, izin: 0, sakit: 0, alpa: 0 }
+      ),
+    [rekapUsers]
+  );
+
+  const selectedInstansiLabel = instansiId
+    ? instansiMap.get(String(instansiId)) || 'Instansi Terpilih'
+    : 'Semua Instansi';
+
+  return (
+    <>
+      <PageHeader
+        title="Rekap Kehadiran"
+        subtitle="Rekap absensi guru dan pegawai berdasarkan rentang tanggal dan instansi."
+      />
+
+      <Card className="mb-5 overflow-visible">
+        <form onSubmit={handleTampilkan} className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <DateField
+            label="Tanggal Awal"
+            value={tanggalAwal}
+            onChange={setTanggalAwal}
+          />
+          <DateField
+            label="Tanggal Akhir"
+            value={tanggalAkhir}
+            onChange={setTanggalAkhir}
+          />
+          <Field label="Instansi">
+            <SelectInput
+              value={instansiId}
+              onChange={(e) => setInstansiId(e.target.value)}
+              placeholder="Semua instansi"
+              options={instansiList.map((i) => ({ value: String(i.id), label: i.nama }))}
+            />
+          </Field>
+          <div>
+            <Button type="submit" disabled={loading} className="w-full">
+              {loading ? 'Memuat...' : 'Tampilkan Rekap'}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {loadedOnce && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-text-muted">
+          <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 ring-1 ring-border-subtle">
+            Periode: <b className="ml-1 text-text-primary">{fmtLong(tanggalAwal)} — {fmtLong(tanggalAkhir)}</b>
+          </span>
+          <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 ring-1 ring-border-subtle">
+            Instansi: <b className="ml-1 text-text-primary">{selectedInstansiLabel}</b>
+          </span>
+          <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 ring-1 ring-border-subtle">
+            Total Pegawai/Guru: <b className="ml-1 text-text-primary">{rekapUsers.length}</b>
+          </span>
+        </div>
+      )}
+
+      <Card className="overflow-hidden p-0">
+        <div className="border-b border-border-subtle px-5 py-4">
+          <h2 className="text-base font-semibold text-text-primary">Ringkasan Kehadiran</h2>
+          <p className="mt-0.5 text-xs text-text-muted">
+            {rekapUsers.length > 0
+              ? `Menampilkan ${rekapUsers.length} pegawai/guru`
+              : 'Pilih tanggal awal, tanggal akhir, dan instansi lalu klik Tampilkan Rekap'}
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5">
+          {loading ? (
+            <p className="py-10 text-center text-sm text-text-muted">Memuat data rekap...</p>
+          ) : rekapUsers.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-muted">
+              {loadedOnce ? 'Tidak ada data absensi pada periode dan instansi ini.' : 'Belum ada data yang ditampilkan.'}
+            </p>
+          ) : (
+            <div className="space-y-6">
+              {/* Tabel Ringkasan */}
+              <div className="overflow-x-auto rounded-xl border border-border-subtle">
+                <table className="w-full min-w-[640px] text-sm">
+                  <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">No</th>
+                      <th className="px-4 py-3 font-medium">Nama</th>
+                      <th className="px-4 py-3 font-medium">Role</th>
+                      <th className="px-4 py-3 font-medium">Instansi</th>
+                      <th className="px-3 py-3 text-center font-medium text-status-success-text">Hadir</th>
+                      <th className="px-3 py-3 text-center font-medium text-status-warning-text">Izin</th>
+                      <th className="px-3 py-3 text-center font-medium text-status-info-text">Sakit</th>
+                      <th className="px-3 py-3 text-center font-medium text-status-danger-text">Alpa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rekapUsers.map((u, idx) => (
+                      <tr key={u.id} className="border-t border-border-subtle">
+                        <td className="px-4 py-2.5 text-text-muted">{idx + 1}</td>
+                        <td className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</td>
+                        <td className="px-4 py-2.5 capitalize text-text-muted">{u.role}</td>
+                        <td className="px-4 py-2.5 text-text-muted">{u.instansi}</td>
+                        <td className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</td>
+                        <td className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</td>
+                        <td className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</td>
+                        <td className="px-3 py-2.5 text-center font-semibold text-status-danger-text">{u.alpa}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-border-strong bg-surface font-semibold">
+                      <td colSpan={4} className="px-4 py-2.5 text-right text-text-primary">TOTAL</td>
+                      <td className="px-3 py-2.5 text-center text-status-success-text">{totals.hadir}</td>
+                      <td className="px-3 py-2.5 text-center text-status-warning-text">{totals.izin}</td>
+                      <td className="px-3 py-2.5 text-center text-status-info-text">{totals.sakit}</td>
+                      <td className="px-3 py-2.5 text-center text-status-danger-text">{totals.alpa}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              {/* Matriks Harian */}
+              {tanggalList.length > 0 && tanggalList.length <= 62 && (
+                <div className="overflow-x-auto rounded-xl border border-border-subtle">
+                  <table className="w-full text-xs">
+                    <thead className="bg-surface text-text-muted">
+                      <tr>
+                        <th className="sticky left-0 z-10 bg-surface px-3 py-2 text-left text-[10px] uppercase tracking-wide">
+                          Nama
+                        </th>
+                        {tanggalList.map((t) => {
+                          const d = new Date(`${t}T00:00:00`);
+                          const hari = d.getDay() === 0 ? 7 : d.getDay();
+                          const libur = hari === 6 || hari === 7;
+                          return (
+                            <th key={t} className={`px-1.5 py-1 text-center text-[10px] ${libur ? 'bg-status-danger-bg' : ''}`}>
+                              <div className="font-bold">{fmtShort(t)}</div>
+                              <div className="font-normal opacity-70">{HARI_LABEL[hari]}</div>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rekapUsers.map((u) => (
+                        <tr key={u.id} className="border-t border-border-subtle">
+                          <td className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-3 py-1.5 font-medium text-text-primary">
+                            {u.nama}
+                          </td>
+                          {tanggalList.map((t) => {
+                            const info = summarizeCell(cellMap.get(`${u.id}|${t}`));
+                            return (
+                              <td key={t} className={`px-1.5 py-1.5 text-center ${info.cls}`}>
+                                {info.kode}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="border-t border-border-subtle bg-surface px-3 py-1.5 text-[11px] text-text-muted">
+                    Kode: <b>H</b>=Hadir, <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </Card>
+    </>
+  );
+}
