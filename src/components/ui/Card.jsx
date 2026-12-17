@@ -1,11 +1,7 @@
+import { Card as HeroCard } from '@heroui/react';
+
 export function Card({ className = '', children }) {
-  return (
-    <div
-      className={`animate-scale-in rounded-card bg-surface-card p-5 shadow-card transition-shadow duration-300 hover:shadow-lg hover:shadow-zinc-900/5 sm:p-6 ${className}`}
-    >
-      {children}
-    </div>
-  );
+  return <HeroCard className={`p-5 sm:p-6 ${className}`}>{children}</HeroCard>;
 }
 
 export function CardHeader({ title, subtitle, action }) {

@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader, Card, Button, Field, SelectInput, DateField } from '../../components/ui';
 import { laporanPegawai, laporanSiswa, filterLaporanSiswa } from '../../services/laporanService';
@@ -145,42 +146,42 @@ function PegawaiMatrix({ rows, bulan }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border-subtle">
-      <table className="w-full text-xs">
-        <thead className="bg-surface text-text-muted">
-          <tr>
-            <th className="sticky left-0 z-10 bg-surface px-3 py-2 text-left text-[10px] uppercase tracking-wide">Nama</th>
+      <DataTable className="w-full text-xs">
+        <THead>
+          <TRow>
+            <TCol className="sticky left-0 z-10 bg-surface px-3 py-2 text-left text-[10px] uppercase tracking-wide">Nama</TCol>
             {tanggalList.map((t) => {
               const d = new Date(t + 'T00:00:00');
               const hari = d.getDay() === 0 ? 7 : d.getDay();
               const libur = hari === 6 || hari === 7;
               return (
-                <th key={t} className={`px-1 py-1 text-center text-[10px] ${libur ? 'bg-status-danger-bg' : ''}`}>
+                <TCol key={t} className={`px-1 py-1 text-center text-[10px] ${libur ? 'bg-status-danger-bg' : ''}`}>
                   <div className="font-bold">{fmtTgl(t)}</div>
                   <div className="font-normal opacity-70">{HARI[hari]}</div>
-                </th>
+                </TCol>
               );
             })}
-          </tr>
-        </thead>
-        <tbody>
+          </TRow>
+        </THead>
+        <TBody>
           {users.map((u) => (
-            <tr key={u.id} className="border-t border-border-subtle">
-              <td className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-3 py-1.5 font-medium text-text-primary">
+            <TRow key={u.id} className="border-t border-border-subtle">
+              <TCell className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-3 py-1.5 font-medium text-text-primary">
                 {u.nama}
                 {u.role && <span className="ml-1 text-[10px] capitalize text-text-muted">({u.role})</span>}
-              </td>
+              </TCell>
               {tanggalList.map((t) => {
                 const info = cellInfo(cellMap.get(`${u.id}|${t}`));
                 return (
-                  <td key={t} className={`px-1 py-1.5 text-center font-semibold ${info.cls}`}>
+                  <TCell key={t} className={`px-1 py-1.5 text-center font-semibold ${info.cls}`}>
                     {info.kode}
-                  </td>
+                  </TCell>
                 );
               })}
-            </tr>
+            </TRow>
           ))}
-        </tbody>
-      </table>
+        </TBody>
+      </DataTable>
       <div className="border-t border-border-subtle bg-surface px-3 py-1.5 text-[11px] text-text-muted">
         Kode: <b>H</b>=Hadir, <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa
       </div>
@@ -193,28 +194,28 @@ function SkeletonTable() {
     <div className="animate-pulse space-y-4">
       <div className="h-8 bg-surface-hover rounded w-1/4"></div>
       <div className="overflow-x-auto rounded-xl border border-border-subtle">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="bg-surface-hover">
-              <th className="p-3 w-40"><div className="h-4 bg-border-subtle rounded"></div></th>
+        <DataTable className="w-full text-xs">
+          <THead>
+            <TRow className="bg-surface-hover">
+              <TCol className="p-3 w-40"><div className="h-4 bg-border-subtle rounded"></div></TCol>
               {Array.from({ length: 18 }).map((_, i) => (
-                <th key={i} className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></th>
+                <TCol key={i} className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></TCol>
               ))}
-              <th className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></th>
-            </tr>
-          </thead>
-          <tbody>
+              <TCol className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></TCol>
+            </TRow>
+          </THead>
+          <TBody>
             {Array.from({ length: 15 }).map((_, i) => (
-              <tr key={i} className="border-t border-border-subtle">
-                <td className="p-3"><div className="h-4 bg-border-subtle rounded w-32"></div></td>
+              <TRow key={i} className="border-t border-border-subtle">
+                <TCell className="p-3"><div className="h-4 bg-border-subtle rounded w-32"></div></TCell>
                 {Array.from({ length: 18 }).map((_, j) => (
-                  <td key={j} className="p-2"><div className="h-6 bg-border-subtle rounded w-6 mx-auto"></div></td>
+                  <TCell key={j} className="p-2"><div className="h-6 bg-border-subtle rounded w-6 mx-auto"></div></TCell>
                 ))}
-                <td className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></td>
-              </tr>
+                <TCell className="p-2"><div className="h-4 bg-border-subtle rounded w-8 mx-auto"></div></TCell>
+              </TRow>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </div>
     </div>
   );
@@ -324,24 +325,24 @@ function SesiGroup({ group }) {
           {visibleRows.length === 0 ? (
             <p className="py-6 text-center text-xs text-text-muted">Semua siswa hadir tanpa catatan.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-surface-card text-left text-[10px] uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-3 py-1.5 font-medium">Siswa</th>
-                  <th className="px-3 py-1.5 font-medium w-32">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-3 py-1.5 font-medium">Siswa</TCol>
+                  <TCol className="px-3 py-1.5 font-medium w-32">Status</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {visibleRows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-3 py-1.5 font-medium text-text-primary">{r.siswa_nama || r.siswa_id}</td>
-                    <td className="px-3 py-1.5">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-3 py-1.5 font-medium text-text-primary">{r.siswa_nama || r.siswa_id}</TCell>
+                    <TCell className="px-3 py-1.5">
                       <StatusWithInfo status={r.status} keterangan={r.keterangan} />
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           )}
         </div>
       )}
@@ -707,39 +708,39 @@ export default function LaporanPage() {
           </div>
         ) : mode === 'aktivitas' ? (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Tanggal</th>
-                  <th className="px-3 py-2 font-medium">Jam ke</th>
-                  <th className="px-3 py-2 font-medium">Jam</th>
-                  <th className="px-3 py-2 font-medium">Mapel</th>
-                  <th className="px-3 py-2 font-medium">Kelas</th>
-                  <th className="px-3 py-2 font-medium">Guru</th>
-                  <th className="px-3 py-2 font-medium">Status Absen</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[760px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-3 py-2 font-medium">Tanggal</TCol>
+                  <TCol className="px-3 py-2 font-medium">Jam ke</TCol>
+                  <TCol className="px-3 py-2 font-medium">Jam</TCol>
+                  <TCol className="px-3 py-2 font-medium">Mapel</TCol>
+                  <TCol className="px-3 py-2 font-medium">Kelas</TCol>
+                  <TCol className="px-3 py-2 font-medium">Guru</TCol>
+                  <TCol className="px-3 py-2 font-medium">Status Absen</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r, i) => (
-                  <tr key={i} className="border-t border-border-subtle">
-                    <td className="px-3 py-2 text-text-muted">{r.tanggal}</td>
-                    <td className="px-3 py-2 text-text-muted">{r.jam_ke ?? '-'}</td>
-                    <td className="px-3 py-2 text-text-muted">{r.jam_mulai && r.jam_selesai ? `${String(r.jam_mulai).slice(0,5)}–${String(r.jam_selesai).slice(0,5)}` : '-'}</td>
-                    <td className="px-3 py-2 font-medium text-text-primary">{r.mapel || '-'}</td>
-                    <td className="px-3 py-2 text-text-muted">{r.kelas_nama || r.kelas_id || '-'}</td>
-                    <td className="px-3 py-2 text-text-muted">
+                  <TRow key={i} className="border-t border-border-subtle">
+                    <TCell className="px-3 py-2 text-text-muted">{r.tanggal}</TCell>
+                    <TCell className="px-3 py-2 text-text-muted">{r.jam_ke ?? '-'}</TCell>
+                    <TCell className="px-3 py-2 text-text-muted">{r.jam_mulai && r.jam_selesai ? `${String(r.jam_mulai).slice(0,5)}–${String(r.jam_selesai).slice(0,5)}` : '-'}</TCell>
+                    <TCell className="px-3 py-2 font-medium text-text-primary">{r.mapel || '-'}</TCell>
+                    <TCell className="px-3 py-2 text-text-muted">{r.kelas_nama || r.kelas_id || '-'}</TCell>
+                    <TCell className="px-3 py-2 text-text-muted">
                       {r.guru_nama || '-'}
                       {r.sebagai_pengganti && (
                         <span className="ml-1 rounded-full bg-status-warning-bg px-1.5 py-0.5 text-[10px] font-medium text-status-warning-text ring-1 ring-status-warning-text/20">
                           Pengganti
                         </span>
                       )}
-                    </td>
-                    <td className="px-3 py-2"><SudahBadge ok={r.sudah_diabsen} /></td>
-                  </tr>
+                    </TCell>
+                    <TCell className="px-3 py-2"><SudahBadge ok={r.sudah_diabsen} /></TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         ) : mode === 'pegawai' ? (
           <PegawaiMatrix rows={rows} bulan={bulan} />

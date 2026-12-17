@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, DateField, SelectInput } from '../../components/ui';
 import { monitorHariIni } from '../../services/laporanService';
@@ -38,17 +39,17 @@ function PegawaiRow({ p }) {
       : 'HADIR'
     : 'BELUM';
   return (
-    <tr className="border-t border-border-subtle">
-      <td className="px-3 py-2 font-medium text-text-primary">{p.nama}</td>
-      <td className="px-3 py-2 text-text-muted capitalize">{p.role}</td>
-      <td className="px-3 py-2">
+    <TRow className="border-t border-border-subtle">
+      <TCell className="px-3 py-2 font-medium text-text-primary">{p.nama}</TCell>
+      <TCell className="px-3 py-2 text-text-muted capitalize">{p.role}</TCell>
+      <TCell className="px-3 py-2">
         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${statusColor}`}>
           {label}
         </span>
-      </td>
-      <td className="px-3 py-2 text-text-muted">{p.jam_masuk || '-'}</td>
-      <td className="px-3 py-2 text-text-muted">{p.jam_pulang || '-'}</td>
-    </tr>
+      </TCell>
+      <TCell className="px-3 py-2 text-text-muted">{p.jam_masuk || '-'}</TCell>
+      <TCell className="px-3 py-2 text-text-muted">{p.jam_pulang || '-'}</TCell>
+    </TRow>
   );
 }
 
@@ -331,22 +332,22 @@ export default function MonitorPage() {
               Status Absen Guru & Pegawai ({pegawaiFiltered.filter((p) => p.sudah_masuk).length} / {pegawaiFiltered.length} sudah absen masuk)
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-surface text-left text-[10px] uppercase tracking-wide text-text-muted">
-                  <tr>
-                    <th className="px-3 py-2">Nama</th>
-                    <th className="px-3 py-2">Role</th>
-                    <th className="px-3 py-2">Status</th>
-                    <th className="px-3 py-2">Masuk</th>
-                    <th className="px-3 py-2">Pulang</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <DataTable className="w-full text-sm">
+                <THead>
+                  <TRow>
+                    <TCol className="px-3 py-2">Nama</TCol>
+                    <TCol className="px-3 py-2">Role</TCol>
+                    <TCol className="px-3 py-2">Status</TCol>
+                    <TCol className="px-3 py-2">Masuk</TCol>
+                    <TCol className="px-3 py-2">Pulang</TCol>
+                  </TRow>
+                </THead>
+                <TBody>
                   {pegawaiFiltered.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-6 text-center text-xs text-text-muted">Tidak ada data.</td></tr>
+                    <TRow><TCell colSpan={5} className="px-3 py-6 text-center text-xs text-text-muted">Tidak ada data.</TCell></TRow>
                   ) : pegawaiFiltered.map((p) => <PegawaiRow key={p.id} p={p} />)}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </div>
           </Card>
 

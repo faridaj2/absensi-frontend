@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, SelectInput, Modal } from '../../components/ui';
 import {
@@ -125,29 +126,29 @@ export default function AdminPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada data.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[520px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nama</th>
-                  <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Instansi</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[520px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Nama</TCol>
+                  <TCol className="px-4 py-3 font-medium">Role</TCol>
+                  <TCol className="px-4 py-3 font-medium">Email</TCol>
+                  <TCol className="px-4 py-3 font-medium">Instansi</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => {
                   const listInst = r.instansis?.length ? r.instansis : (r.instansi ? [r.instansi] : []);
                   return (
-                    <tr key={r.id} className="border-t border-border-subtle">
-                      <td className="px-4 py-3 font-medium text-text-primary">{r.name}</td>
-                      <td className="px-4 py-3 text-text-muted">
+                    <TRow key={r.id} className="border-t border-border-subtle">
+                      <TCell className="px-4 py-3 font-medium text-text-primary">{r.name}</TCell>
+                      <TCell className="px-4 py-3 text-text-muted">
                         <span className={`rounded px-2 py-1 text-xs font-semibold ${r.role === 'superadmin' ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-text-secondary'}`}>
                           {r.role === 'superadmin' ? 'Superadmin' : 'Admin'}
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-text-muted">{r.email}</td>
-                      <td className="px-4 py-3 text-text-muted">
+                      </TCell>
+                      <TCell className="px-4 py-3 text-text-muted">{r.email}</TCell>
+                      <TCell className="px-4 py-3 text-text-muted">
                         {listInst.length === 0 ? '-' : (
                           <div className="flex flex-wrap gap-1">
                             {listInst.map((inst) => (
@@ -160,18 +161,18 @@ export default function AdminPage() {
                             ))}
                           </div>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
+                      </TCell>
+                      <TCell className="px-4 py-3">
                         <div className="flex justify-end gap-2">
                           <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                           <Button variant="ghost" size="sm" onClick={() => remove(r)}>Hapus</Button>
                         </div>
-                      </td>
-                    </tr>
+                      </TCell>
+                    </TRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

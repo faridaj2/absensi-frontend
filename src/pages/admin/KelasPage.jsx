@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, Modal } from '../../components/ui';
 import {
@@ -117,37 +118,37 @@ export default function KelasPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada kelas.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[480px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nama Kelas</th>
-                  <th className="px-4 py-3 font-medium">Kode</th>
-                  <th className="px-4 py-3 font-medium">Tingkat</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[480px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Nama Kelas</TCol>
+                  <TCol className="px-4 py-3 font-medium">Kode</TCol>
+                  <TCol className="px-4 py-3 font-medium">Tingkat</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 font-medium text-text-primary">{r.nama}</td>
-                    <td className="px-4 py-3 text-text-muted">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 font-medium text-text-primary">{r.nama}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">
                       {r.kode ? (
                         <code className="rounded bg-surface px-1.5 py-0.5 text-xs">{r.kode}</code>
                       ) : (
                         <span className="text-status-warning-text">belum diisi</span>
                       )}
-                    </td>
-                    <td className="px-4 py-3 text-text-muted">{r.tingkat || '-'}</td>
-                    <td className="px-4 py-3">
+                    </TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.tingkat || '-'}</TCell>
+                    <TCell className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                         <Button variant="ghost" size="sm" onClick={() => remove(r)}>Hapus</Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

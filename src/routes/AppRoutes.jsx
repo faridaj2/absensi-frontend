@@ -101,15 +101,15 @@ export default function AppRoutes() {
         <Route path="admin" element={<RequireRole roles={['superadmin']}><AdminPage /></RequireRole>} />
         <Route path="rekap" element={<RequireRole roles={['superadmin']}><RekapSuperadminPage /></RequireRole>} />
         <Route path="arsip-laporan" element={<RequireRole roles={['superadmin']}><ArsipLaporanPage /></RequireRole>} />
-        <Route path="jadwal" element={<RequireRole roles={['admin']}><JadwalPage /></RequireRole>} />
-        <Route path="mapel" element={<RequireRole roles={['admin']}><MapelPage /></RequireRole>} />
-        <Route path="kelas" element={<RequireRole roles={['admin']}><KelasPage /></RequireRole>} />
-        <Route path="siswa" element={<RequireRole roles={['admin']}><SiswaPage /></RequireRole>} />
-        <Route path="guru-pegawai" element={<RequireRole roles={['admin']}><GuruPegawaiPage /></RequireRole>} />
-        <Route path="jadwal-pelajaran" element={<RequireRole roles={['admin']}><JadwalPelajaranPage /></RequireRole>} />
+        <Route path="jadwal" element={<RequireRole roles={['admin', 'superadmin']}><JadwalPage /></RequireRole>} />
+        <Route path="mapel" element={<RequireRole roles={['admin', 'superadmin']}><MapelPage /></RequireRole>} />
+        <Route path="kelas" element={<RequireRole roles={['admin', 'superadmin']}><KelasPage /></RequireRole>} />
+        <Route path="siswa" element={<RequireRole roles={['admin', 'superadmin']}><SiswaPage /></RequireRole>} />
+        <Route path="guru-pegawai" element={<RequireRole roles={['admin', 'superadmin']}><GuruPegawaiPage /></RequireRole>} />
+        <Route path="jadwal-pelajaran" element={<RequireRole roles={['admin', 'superadmin']}><JadwalPelajaranPage /></RequireRole>} />
         <Route path="perangkat" element={<RequireRole roles={['admin', 'superadmin']}><PerangkatPage /></RequireRole>} />
-        <Route path="izin-manual" element={<RequireRole roles={['admin']}><IzinManualPage /></RequireRole>} />
-        <Route path="data-absensi" element={<RequireRole roles={['admin']}><DataAbsensiPage /></RequireRole>} />
+        <Route path="izin-manual" element={<RequireRole roles={['superadmin']}><IzinManualPage /></RequireRole>} />
+        <Route path="data-absensi" element={<RequireRole roles={['admin', 'superadmin']}><DataAbsensiPage /></RequireRole>} />
         <Route path="monitor" element={<RequireRole roles={['admin', 'superadmin']}><MonitorPage /></RequireRole>} />
         <Route path="absen" element={<RequireRole roles={['guru', 'pegawai']}><AbsenPage /></RequireRole>} />
         <Route path="absen-siswa" element={<RequireRole roles={['guru']}><AbsenSiswaPage /></RequireRole>} />

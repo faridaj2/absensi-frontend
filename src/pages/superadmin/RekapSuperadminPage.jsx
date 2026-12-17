@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader, Card, Button, Field, SelectInput, DateField, todayStr } from '../../components/ui';
 import { listInstansi } from '../../services/masterService';
@@ -290,32 +291,32 @@ export default function RekapSuperadminPage() {
             <div className="space-y-6">
               {/* Tabel Ringkasan */}
               <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                <table className="w-full min-w-[700px] text-sm">
-                  <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">No</th>
-                      <th className="px-4 py-3 font-medium">Nama</th>
-                      <th className="px-4 py-3 font-medium">Role</th>
-                      <th className="px-4 py-3 font-medium">Instansi</th>
-                      <th className="px-3 py-3 text-center font-medium text-status-success-text">Hadir</th>
-                      <th className="px-3 py-3 text-center font-medium text-status-warning-text">Izin</th>
-                      <th className="px-3 py-3 text-center font-medium text-status-info-text">Sakit</th>
-                      <th className="px-3 py-3 text-center font-medium text-status-danger-text">Alpa</th>
-                      <th className="px-3 py-3 text-center font-medium text-text-primary">Kehadiran</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <DataTable className="w-full min-w-[700px] text-sm">
+                  <THead>
+                    <TRow>
+                      <TCol className="px-4 py-3 font-medium">No</TCol>
+                      <TCol className="px-4 py-3 font-medium">Nama</TCol>
+                      <TCol className="px-4 py-3 font-medium">Role</TCol>
+                      <TCol className="px-4 py-3 font-medium">Instansi</TCol>
+                      <TCol className="px-3 py-3 text-center font-medium text-status-success-text">Hadir</TCol>
+                      <TCol className="px-3 py-3 text-center font-medium text-status-warning-text">Izin</TCol>
+                      <TCol className="px-3 py-3 text-center font-medium text-status-info-text">Sakit</TCol>
+                      <TCol className="px-3 py-3 text-center font-medium text-status-danger-text">Alpa</TCol>
+                      <TCol className="px-3 py-3 text-center font-medium text-text-primary">Kehadiran</TCol>
+                    </TRow>
+                  </THead>
+                  <TBody>
                     {rekapUsers.map((u, idx) => {
                       const badgeCls =
                         u.persen > 75
                           ? 'bg-status-success-bg text-status-success-text ring-status-success-text/20'
                           : 'bg-status-danger-bg text-status-danger-text ring-status-danger-text/20';
                       return (
-                        <tr key={u.id} className="border-t border-border-subtle">
-                          <td className="px-4 py-2.5 text-text-muted">{idx + 1}</td>
-                          <td className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</td>
-                          <td className="px-4 py-2.5 capitalize text-text-muted">{u.role}</td>
-                          <td className="px-4 py-2.5 text-text-muted">
+                        <TRow key={u.id} className="border-t border-border-subtle">
+                          <TCell className="px-4 py-2.5 text-text-muted">{idx + 1}</TCell>
+                          <TCell className="px-4 py-2.5 font-medium text-text-primary">{u.nama}</TCell>
+                          <TCell className="px-4 py-2.5 capitalize text-text-muted">{u.role}</TCell>
+                          <TCell className="px-4 py-2.5 text-text-muted">
                           {u.instansis?.length > 1 ? (
                             <div className="flex flex-wrap gap-1">
                               {u.instansis.map((nm) => (
@@ -330,85 +331,85 @@ export default function RekapSuperadminPage() {
                           ) : (
                             u.instansi
                           )}
-                        </td>
-                          <td className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</td>
-                          <td className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</td>
-                          <td className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</td>
-                          <td className="px-3 py-2.5 text-center font-semibold text-status-danger-text">{u.alpa}</td>
-                          <td className="px-3 py-2.5 text-center">
+                        </TCell>
+                          <TCell className="px-3 py-2.5 text-center font-semibold text-status-success-text">{u.hadir}</TCell>
+                          <TCell className="px-3 py-2.5 text-center font-semibold text-status-warning-text">{u.izin}</TCell>
+                          <TCell className="px-3 py-2.5 text-center font-semibold text-status-info-text">{u.sakit}</TCell>
+                          <TCell className="px-3 py-2.5 text-center font-semibold text-status-danger-text">{u.alpa}</TCell>
+                          <TCell className="px-3 py-2.5 text-center">
                             <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${badgeCls}`}>
                               {formatPersen(u.hadir, u.total)}
                             </span>
-                          </td>
-                        </tr>
+                          </TCell>
+                        </TRow>
                       );
                     })}
-                  </tbody>
+                  </TBody>
                   <tfoot>
-                    <tr className="border-t-2 border-border-strong bg-surface font-semibold">
-                      <td colSpan={4} className="px-4 py-2.5 text-right text-text-primary">TOTAL</td>
-                      <td className="px-3 py-2.5 text-center text-status-success-text">{totals.hadir}</td>
-                      <td className="px-3 py-2.5 text-center text-status-warning-text">{totals.izin}</td>
-                      <td className="px-3 py-2.5 text-center text-status-info-text">{totals.sakit}</td>
-                      <td className="px-3 py-2.5 text-center text-status-danger-text">{totals.alpa}</td>
-                      <td className="px-3 py-2.5 text-center text-text-primary">
+                    <TRow className="border-t-2 border-border-strong bg-surface font-semibold">
+                      <TCell colSpan={4} className="px-4 py-2.5 text-right text-text-primary">TOTAL</TCell>
+                      <TCell className="px-3 py-2.5 text-center text-status-success-text">{totals.hadir}</TCell>
+                      <TCell className="px-3 py-2.5 text-center text-status-warning-text">{totals.izin}</TCell>
+                      <TCell className="px-3 py-2.5 text-center text-status-info-text">{totals.sakit}</TCell>
+                      <TCell className="px-3 py-2.5 text-center text-status-danger-text">{totals.alpa}</TCell>
+                      <TCell className="px-3 py-2.5 text-center text-text-primary">
                         {formatPersen(totals.hadir, totals.total)}
-                      </td>
-                    </tr>
+                      </TCell>
+                    </TRow>
                   </tfoot>
-                </table>
+                </DataTable>
               </div>
 
               {/* Matriks Harian */}
               {tanggalList.length > 0 && tanggalList.length <= 62 && (
                 <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                  <table className="w-full text-xs">
-                    <thead className="bg-surface text-text-muted">
-                      <tr>
-                        <th className="sticky left-0 z-10 bg-surface px-3 py-2 text-left text-[10px] uppercase tracking-wide">
+                  <DataTable className="w-full text-xs">
+                    <THead>
+                      <TRow>
+                        <TCol className="sticky left-0 z-10 bg-surface px-3 py-2 text-left text-[10px] uppercase tracking-wide">
                           Nama
-                        </th>
+                        </TCol>
                         {tanggalList.map((t) => {
                           const d = new Date(`${t}T00:00:00`);
                           const hari = d.getDay() === 0 ? 7 : d.getDay();
                           const libur = hari === 6 || hari === 7;
                           return (
-                            <th key={t} className={`px-1.5 py-1 text-center text-[10px] ${libur ? 'bg-status-danger-bg' : ''}`}>
+                            <TCol key={t} className={`px-1.5 py-1 text-center text-[10px] ${libur ? 'bg-status-danger-bg' : ''}`}>
                               <div className="font-bold">{fmtShort(t)}</div>
                               <div className="font-normal opacity-70">{HARI_LABEL[hari]}</div>
-                            </th>
+                            </TCol>
                           );
                         })}
-                        <th className="px-2.5 py-2 text-center text-[10px] uppercase tracking-wide">
+                        <TCol className="px-2.5 py-2 text-center text-[10px] uppercase tracking-wide">
                           % Hadir
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TCol>
+                      </TRow>
+                    </THead>
+                    <TBody>
                       {rekapUsers.map((u) => (
-                        <tr key={u.id} className="border-t border-border-subtle">
-                          <td className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-3 py-1.5 font-medium text-text-primary">
+                        <TRow key={u.id} className="border-t border-border-subtle">
+                          <TCell className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-3 py-1.5 font-medium text-text-primary">
                             {u.nama}
-                          </td>
+                          </TCell>
                           {tanggalList.map((t) => {
                             const info = summarizeCell(cellMap.get(`${u.id}|${t}`));
                             return (
-                              <td key={t} className={`px-1.5 py-1.5 text-center ${info.cls}`}>
+                              <TCell key={t} className={`px-1.5 py-1.5 text-center ${info.cls}`}>
                                 {info.kode}
-                              </td>
+                              </TCell>
                             );
                           })}
-                          <td
+                          <TCell
                             className={`px-2.5 py-1.5 text-center font-semibold ${
                               u.persen > 75 ? 'text-status-success-text' : 'text-status-danger-text'
                             }`}
                           >
                             {formatPersen(u.hadir, u.total)}
-                          </td>
-                        </tr>
+                          </TCell>
+                        </TRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TBody>
+                  </DataTable>
                   <div className="border-t border-border-subtle bg-surface px-3 py-1.5 text-[11px] text-text-muted">
                     Kode: <b>H</b>=Hadir, <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa · Persentase dihitung dari <b>Hadir ÷ (Hadir + Izin + Sakit + Alpa)</b>
                   </div>

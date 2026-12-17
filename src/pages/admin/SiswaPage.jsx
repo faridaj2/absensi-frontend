@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader, Card, Button, Field, SelectInput } from '../../components/ui';
 import { listKelas, listSiswa } from '../../services/masterDataService';
@@ -93,24 +94,24 @@ export default function SiswaPage() {
           </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[420px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium w-12">No</th>
-                  <th className="px-4 py-3 font-medium">Nama Siswa</th>
-                  <th className="px-4 py-3 font-medium">NIS</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[420px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium w-12">No</TCol>
+                  <TCol className="px-4 py-3 font-medium">Nama Siswa</TCol>
+                  <TCol className="px-4 py-3 font-medium">NIS</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((s, i) => (
-                  <tr key={s.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 text-text-muted">{i + 1}</td>
-                    <td className="px-4 py-3 font-medium text-text-primary">{s.nama}</td>
-                    <td className="px-4 py-3 text-text-muted">{s.nis || '-'}</td>
-                  </tr>
+                  <TRow key={s.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 text-text-muted">{i + 1}</TCell>
+                    <TCell className="px-4 py-3 font-medium text-text-primary">{s.nama}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{s.nis || '-'}</TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../../components/ui/Table';
 import { useState, useMemo } from 'react';
 
 const STATUS_CONFIG = {
@@ -190,12 +191,12 @@ export default function RekapSiswaPanel({ rows, bulanLabel, bulan }) {
 
       {/* TABEL MATRIKS */}
       <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface-card">
-        <table className="w-full text-xs border-collapse">
-          <thead>
-            <tr className="border-b border-border-subtle">
-              <th className="sticky left-0 z-10 bg-surface-card px-3 py-2.5 text-left font-medium text-text-muted border-r border-border-subtle min-w-[180px]">
+        <DataTable className="w-full text-xs border-collapse">
+          <THead>
+            <TRow className="border-b border-border-subtle">
+              <TCol className="sticky left-0 z-10 bg-surface-card px-3 py-2.5 text-left font-medium text-text-muted border-r border-border-subtle min-w-[180px]">
                 Siswa
-              </th>
+              </TCol>
               {matrixData.dates.map(date => {
                 const fd = formatDate(date);
                 const absentCount = matrixData.students.filter(s => {
@@ -205,28 +206,28 @@ export default function RekapSiswaPanel({ rows, bulanLabel, bulan }) {
                 const isBadDay = absentCount >= 6 || (matrixData.students.length > 0 && (absentCount / matrixData.students.length) > 0.3);
                 
                 return (
-                  <th key={date} className={`px-1 py-2 text-center font-medium min-w-[36px] ${isBadDay ? 'text-red-400' : 'text-text-muted'}`}>
+                  <TCol key={date} className={`px-1 py-2 text-center font-medium min-w-[36px] ${isBadDay ? 'text-red-400' : 'text-text-muted'}`}>
                     <div className="text-[10px] leading-tight">{fd.day}</div>
                     <div className={`text-sm font-bold ${isBadDay ? 'text-red-400' : 'text-text-primary'}`}>{fd.date}</div>
-                  </th>
+                  </TCol>
                 );
               })}
-              <th className="px-2 py-2 text-center font-medium text-text-muted border-l border-border-subtle min-w-[40px]">Alpa</th>
-              <th className="px-2 py-2 text-center font-medium text-text-muted min-w-[40px]">Izin</th>
-              <th className="px-2 py-2 text-center font-medium text-text-muted min-w-[40px]">Sakit</th>
-              <th className="px-3 py-2 text-right font-medium text-text-muted min-w-[120px]">Kehadiran</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border-subtle">
+              <TCol className="px-2 py-2 text-center font-medium text-text-muted border-l border-border-subtle min-w-[40px]">Alpa</TCol>
+              <TCol className="px-2 py-2 text-center font-medium text-text-muted min-w-[40px]">Izin</TCol>
+              <TCol className="px-2 py-2 text-center font-medium text-text-muted min-w-[40px]">Sakit</TCol>
+              <TCol className="px-3 py-2 text-right font-medium text-text-muted min-w-[120px]">Kehadiran</TCol>
+            </TRow>
+          </THead>
+          <TBody>
             {matrixData.students.map((student) => (
-              <tr key={student.id} className="hover:bg-surface/50 transition-colors">
-                <td className="sticky left-0 z-10 bg-surface-card px-3 py-2 font-medium text-text-primary border-r border-border-subtle">
+              <TRow key={student.id} className="hover:bg-surface/50 transition-colors">
+                <TCell className="sticky left-0 z-10 bg-surface-card px-3 py-2 font-medium text-text-primary border-r border-border-subtle">
                   {student.name}
-                </td>
+                </TCell>
                 {matrixData.dates.map(date => {
                   const sessions = student.days[date];
                   if (!sessions) {
-                    return <td key={date} className="px-1 py-2"><div className="w-7 h-7 rounded bg-surface/30 mx-auto"></div></td>;
+                    return <TCell key={date} className="px-1 py-2"><div className="w-7 h-7 rounded bg-surface/30 mx-auto"></div></TCell>;
                   }
 
                   const worst = getWorstStatus(sessions);
@@ -237,7 +238,7 @@ export default function RekapSiswaPanel({ rows, bulanLabel, bulan }) {
                     : st;
 
                   return (
-                    <td key={date} className="px-1 py-2">
+                    <TCell key={date} className="px-1 py-2">
                       <button
                         onClick={() => setSelectedCell({ student, date, sessions })}
                         className={`w-7 h-7 rounded-md flex items-center justify-center font-bold ${config.bg} ${config.text} ${config.border} border hover:ring-2 hover:ring-brand-500/50 transition-all`}
@@ -245,19 +246,19 @@ export default function RekapSiswaPanel({ rows, bulanLabel, bulan }) {
                       >
                         <span className="leading-none">{label}</span>
                       </button>
-                    </td>
+                    </TCell>
                   );
                 })}
-                <td className="px-2 py-2 text-center font-bold text-red-400 border-l border-border-subtle tabular-nums">
+                <TCell className="px-2 py-2 text-center font-bold text-red-400 border-l border-border-subtle tabular-nums">
                   {student.total.A}
-                </td>
-                <td className="px-2 py-2 text-center text-amber-400 tabular-nums">
+                </TCell>
+                <TCell className="px-2 py-2 text-center text-amber-400 tabular-nums">
                   {student.total.I || '-'}
-                </td>
-                <td className="px-2 py-2 text-center text-slate-400 tabular-nums">
+                </TCell>
+                <TCell className="px-2 py-2 text-center text-slate-400 tabular-nums">
                   {student.total.S || '-'}
-                </td>
-                <td className="px-3 py-2 text-right">
+                </TCell>
+                <TCell className="px-3 py-2 text-right">
                   <div className="flex flex-col items-end gap-1">
                     <span className={`tabular-nums ${student.attendanceRate < 85 ? 'text-red-400 font-bold' : 'text-emerald-400 font-medium'}`}>
                       {student.attendanceRate}%
@@ -269,11 +270,11 @@ export default function RekapSiswaPanel({ rows, bulanLabel, bulan }) {
                       ></div>
                     </div>
                   </div>
-                </td>
-              </tr>
+                </TCell>
+              </TRow>
             ))}
-          </tbody>
-        </table>
+          </TBody>
+        </DataTable>
       </div>
 
       {/* PANEL DETAIL SESI */}

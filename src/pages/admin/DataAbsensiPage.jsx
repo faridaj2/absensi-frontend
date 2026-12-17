@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useState, useEffect } from 'react';
 import { PageHeader, Card, Button, DateField, Field } from '../../components/ui';
 import { riwayatAbsensi, deleteAbsensiPegawai } from '../../services/absensiService';
@@ -58,47 +59,47 @@ export default function DataAbsensiPage() {
 
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">Pegawai</th>
-                <th className="px-4 py-3 font-medium">Jenis</th>
-                <th className="px-4 py-3 font-medium">Waktu</th>
-                <th className="px-4 py-3 font-medium">Keterangan</th>
-                <th className="px-4 py-3 font-medium text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
+          <DataTable className="w-full text-sm">
+            <THead>
+              <TRow>
+                <TCol className="px-4 py-3 font-medium">Pegawai</TCol>
+                <TCol className="px-4 py-3 font-medium">Jenis</TCol>
+                <TCol className="px-4 py-3 font-medium">Waktu</TCol>
+                <TCol className="px-4 py-3 font-medium">Keterangan</TCol>
+                <TCol className="px-4 py-3 font-medium text-right">Aksi</TCol>
+              </TRow>
+            </THead>
+            <TBody>
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-text-muted">Memuat data...</td>
-                </tr>
+                <TRow>
+                  <TCell colSpan={5} className="px-4 py-8 text-center text-text-muted">Memuat data...</TCell>
+                </TRow>
               ) : data.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-text-muted">Tidak ada data absensi pada tanggal ini.</td>
-                </tr>
+                <TRow>
+                  <TCell colSpan={5} className="px-4 py-8 text-center text-text-muted">Tidak ada data absensi pada tanggal ini.</TCell>
+                </TRow>
               ) : (
                 data.map((item) => (
-                  <tr key={item.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3">
+                  <TRow key={item.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3">
                       <p className="font-medium text-text-primary">{item.user?.name}</p>
                       <p className="text-xs text-text-muted capitalize">{item.user?.role}</p>
-                    </td>
-                    <td className="px-4 py-3 uppercase text-xs font-semibold">{item.jenis || '-'}</td>
-                    <td className="px-4 py-3 text-text-primary">{item.waktu_absen ? new Date(item.waktu_absen).toLocaleTimeString('id-ID') : '-'}</td>
-                    <td className="px-4 py-3 text-text-primary capitalize font-medium">
+                    </TCell>
+                    <TCell className="px-4 py-3 uppercase text-xs font-semibold">{item.jenis || '-'}</TCell>
+                    <TCell className="px-4 py-3 text-text-primary">{item.waktu_absen ? new Date(item.waktu_absen).toLocaleTimeString('id-ID') : '-'}</TCell>
+                    <TCell className="px-4 py-3 text-text-primary capitalize font-medium">
                       {item.keterangan ? item.keterangan : (item.status ? item.status : '-')}
-                    </td>
-                    <td className="px-4 py-3 text-right">
+                    </TCell>
+                    <TCell className="px-4 py-3 text-right">
                       <Button variant="danger" size="sm" onClick={() => handleDelete(item.id)}>
                         Hapus
                       </Button>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))
               )}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         </div>
       </Card>
     </>

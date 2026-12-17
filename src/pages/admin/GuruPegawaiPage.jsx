@@ -1,6 +1,7 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, SelectInput, StatusBadge, Modal } from '../../components/ui';
-import { createUser, deleteUser, listUsers, updateUser } from '../../services/masterService';
+import { attachExistingUser, createUser, deleteUser, listUsers, updateUser } from '../../services/masterService';
 import { extractError } from '../../services/apiClient';
 import { useToast } from '../../contexts/ToastContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -56,9 +57,9 @@ export default function GuruPegawaiPage() {
         await updateUser(editing.id, payload);
         toast.success('Akun diperbarui.');
       } else if (form.mode === 'tautkan') {
-        await createUser({
+        await attachExistingUser({
           email: form.email,
-          role: form.role,
+          ...(currentUser?.instansi_id ? { instansi_id: currentUser.instansi_id } : {}),
         });
         toast.success('Akun existing berhasil ditautkan ke instansi ini.');
       } else {
@@ -113,28 +114,28 @@ export default function GuruPegawaiPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada data.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[600px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nama</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">Instansi</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[600px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Nama</TCol>
+                  <TCol className="px-4 py-3 font-medium">Email</TCol>
+                  <TCol className="px-4 py-3 font-medium">Role</TCol>
+                  <TCol className="px-4 py-3 font-medium">Instansi</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => {
                   const listInst = r.instansis?.length ? r.instansis : (r.instansi ? [r.instansi] : []);
                   const isMulti = listInst.length > 1;
                   return (
-                    <tr key={r.id} className="border-t border-border-subtle">
-                      <td className="px-4 py-3 font-medium text-text-primary">{r.name}</td>
-                      <td className="px-4 py-3 text-text-muted">{r.email}</td>
-                      <td className="px-4 py-3">
+                    <TRow key={r.id} className="border-t border-border-subtle">
+                      <TCell className="px-4 py-3 font-medium text-text-primary">{r.name}</TCell>
+                      <TCell className="px-4 py-3 text-text-muted">{r.email}</TCell>
+                      <TCell className="px-4 py-3">
                         <StatusBadge status={r.role === 'guru' ? 'aktif' : 'pending'} label={r.role} />
-                      </td>
-                      <td className="px-4 py-3 text-text-muted">
+                      </TCell>
+                      <TCell className="px-4 py-3 text-text-muted">
                         <div className="flex flex-wrap gap-1">
                           {listInst.map((inst) => (
                             <span
@@ -149,18 +150,18 @@ export default function GuruPegawaiPage() {
                             </span>
                           ))}
                         </div>
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                      </TCell>
+                      <TCell className="px-4 py-3 text-right">
                         <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                         <Button variant="ghost" size="sm" onClick={() => remove(r)}>
                           {isMulti ? 'Lepas' : 'Hapus'}
                         </Button>
-                      </td>
-                    </tr>
+                      </TCell>
+                    </TRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>
@@ -219,16 +220,18 @@ export default function GuruPegawaiPage() {
               />
             </Field>
           )}
-          <Field label="Role">
-            <SelectInput
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-              options={[
-                { value: 'guru', label: 'Guru' },
-                { value: 'pegawai', label: 'Pegawai' },
-              ]}
-            />
-          </Field>
+          {(editing || form.mode === 'baru') && (
+            <Field label="Role">
+              <SelectInput
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                options={[
+                  { value: 'guru', label: 'Guru' },
+                  { value: 'pegawai', label: 'Pegawai' },
+                ]}
+              />
+            </Field>
+          )}
           <div className={form.mode === 'tautkan' && !editing ? 'sm:col-span-2' : ''}>
             <Field label="Email">
               <TextInput

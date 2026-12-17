@@ -3,6 +3,63 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============ HEROUI THEME — palet islami (zamrud, emas, krem) ============ */
+/* Override variable tema HeroUI agar komponen HeroUI memakai warna tema ini. */
+:root {
+  --background: #F6F3EA;
+  --foreground: #1D2B25;
+  --surface: #FDFCF7;
+  --surface-secondary: #F1ECDE;
+  --surface-tertiary: #E9E2D0;
+  --overlay: #FDFCF7;
+  --muted: #707C74;
+  --default: #EFE9DA;
+  --default-foreground: #1D2B25;
+  --field-background: #F6F3EA;
+  --field-foreground: #1D2B25;
+  --field-border: #E7E1D2;
+  --accent: #17624C;
+  --accent-foreground: #F6F8F5;
+  --success: #1F7A44;
+  --success-foreground: #F6F8F5;
+  --warning: #C9A227;
+  --warning-foreground: #2A2415;
+  --danger: #B03A2E;
+  --danger-foreground: #FDFCF7;
+  --border: #E7E1D2;
+  --separator: #E7E1D2;
+  --focus: #17624C;
+  --link: #17624C;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0D1512;
+  --foreground: #ECF2EE;
+  --surface: #14201B;
+  --surface-secondary: #1A2A23;
+  --surface-tertiary: #22322B;
+  --overlay: #14201B;
+  --muted: #8CA096;
+  --default: #22322B;
+  --default-foreground: #ECF2EE;
+  --field-background: #14201B;
+  --field-foreground: #ECF2EE;
+  --field-border: #263730;
+  --accent: #3FA07A;
+  --accent-foreground: #0D1512;
+  --success: #7DDFA9;
+  --success-foreground: #0D1512;
+  --warning: #D4B04A;
+  --warning-foreground: #2A2415;
+  --danger: #F09A90;
+  --danger-foreground: #321B1A;
+  --border: #263730;
+  --separator: #263730;
+  --focus: #3FA07A;
+  --link: #9FE8C6;
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-display: "Marcellus", "Georgia", serif;

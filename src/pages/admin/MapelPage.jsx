@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, Modal } from '../../components/ui';
 import { hapusMapel, listMapel, simpanMapel, updateMapel } from '../../services/masterDataService';
@@ -82,27 +83,27 @@ export default function MapelPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada data.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[360px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nama Mapel</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[360px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Nama Mapel</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 text-text-primary">{r.nama_mapel}</td>
-                    <td className="px-4 py-3 text-right">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 text-text-primary">{r.nama_mapel}</TCell>
+                    <TCell className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                       <Button variant="ghost" size="sm" onClick={() => remove(r)}>
                         Hapus
                       </Button>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button } from '../../components/ui';
 import {
@@ -287,19 +288,19 @@ export default function AbsenSiswaPage() {
           ) : (
             <>
               <div className="overflow-x-auto rounded-xl border border-border-subtle">
-                <table className="w-full text-sm">
-                  <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Siswa</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Keterangan</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <DataTable className="w-full text-sm">
+                  <THead>
+                    <TRow>
+                      <TCol className="px-4 py-3 font-medium">Siswa</TCol>
+                      <TCol className="px-4 py-3 font-medium">Status</TCol>
+                      <TCol className="px-4 py-3 font-medium">Keterangan</TCol>
+                    </TRow>
+                  </THead>
+                  <TBody>
                     {students.map((s) => (
-                      <tr key={s.id} className="border-t border-border-subtle">
-                        <td className="px-4 py-3 font-medium text-text-primary">{s.nama}</td>
-                        <td className="px-4 py-3">
+                      <TRow key={s.id} className="border-t border-border-subtle">
+                        <TCell className="px-4 py-3 font-medium text-text-primary">{s.nama}</TCell>
+                        <TCell className="px-4 py-3">
                           <div className="flex flex-wrap gap-1.5">
                             {STATUSES.map((st) => (
                               <button
@@ -316,8 +317,8 @@ export default function AbsenSiswaPage() {
                               </button>
                             ))}
                           </div>
-                        </td>
-                        <td className="px-4 py-3">
+                        </TCell>
+                        <TCell className="px-4 py-3">
                           <input
                             type="text"
                             className="w-full rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-sm text-text-primary outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
@@ -326,11 +327,11 @@ export default function AbsenSiswaPage() {
                             onChange={(e) => updateKeterangan(s.id, e.target.value)}
                             disabled={s.status === 'hadir'}
                           />
-                        </td>
-                      </tr>
+                        </TCell>
+                      </TRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TBody>
+                </DataTable>
               </div>
 
               <div className="mt-5 flex justify-end">

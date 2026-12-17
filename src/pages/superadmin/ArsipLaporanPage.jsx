@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useState, useEffect } from 'react';
 import { arsipService } from '../../services/arsipService';
 
@@ -111,45 +112,45 @@ export default function ArsipLaporanPage() {
 
       <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-border bg-surface-hover/50 text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                <th className="py-3.5 px-6">Periode (Bulan)</th>
-                <th className="py-3.5 px-6">Total Data Tersimpan</th>
-                <th className="py-3.5 px-6 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border text-sm">
+          <DataTable className="w-full text-left border-collapse">
+            <THead>
+              <TRow className="border-b border-border bg-surface-hover/50 text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                <TCol className="py-3.5 px-6">Periode (Bulan)</TCol>
+                <TCol className="py-3.5 px-6">Total Data Tersimpan</TCol>
+                <TCol className="py-3.5 px-6 text-right">Aksi</TCol>
+              </TRow>
+            </THead>
+            <TBody>
               {loading ? (
-                <tr>
-                  <td colSpan="3" className="text-center py-8 text-text-secondary">Memuat data...</td>
-                </tr>
+                <TRow>
+                  <TCell colSpan="3" className="text-center py-8 text-text-secondary">Memuat data...</TCell>
+                </TRow>
               ) : list.length === 0 ? (
-                <tr>
-                  <td colSpan="3" className="text-center py-8 text-text-secondary">Belum ada arsip laporan yang di-freeze.</td>
-                </tr>
+                <TRow>
+                  <TCell colSpan="3" className="text-center py-8 text-text-secondary">Belum ada arsip laporan yang di-freeze.</TCell>
+                </TRow>
               ) : (
                 list.map((item) => (
-                  <tr key={item.periode} className="hover:bg-surface-hover/30 transition">
-                    <td className="py-4 px-6 font-medium text-text-primary">
+                  <TRow key={item.periode} className="hover:bg-surface-hover/30 transition">
+                    <TCell className="py-4 px-6 font-medium text-text-primary">
                       {item.periode}
-                    </td>
-                    <td className="py-4 px-6 text-text-secondary">
+                    </TCell>
+                    <TCell className="py-4 px-6 text-text-secondary">
                       {item.total_data} Pegawai / Guru
-                    </td>
-                    <td className="py-4 px-6 text-right">
+                    </TCell>
+                    <TCell className="py-4 px-6 text-right">
                       <button
                         onClick={() => handleDelete(item.periode)}
                         className="px-3 py-1.5 bg-red-500/10 text-red-600 hover:bg-red-500/20 text-xs font-medium rounded-md transition"
                       >
                         Hapus
                       </button>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))
               )}
-            </tbody>
-          </table>
+            </TBody>
+          </DataTable>
         </div>
       </div>
     </div>

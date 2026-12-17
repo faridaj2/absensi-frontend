@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { listInstansi } from '../../services/masterService';
 
 /* ====== Icon set (outline, lucide-style) ====== */
 function Icon({ d, size = 18 }) {
@@ -75,10 +76,17 @@ function Ornament({ className = '' }) {
 /* ====== Switcher Instansi Aktif ====== */
 function InstansiSwitcher({ user, onSwitch }) {
   const [busy, setBusy] = useState(false);
-  const instansis = user?.instansis || [];
+  const [semuaInstansi, setSemuaInstansi] = useState([]);
+  const isSuper = user?.role === 'superadmin';
+  const instansis = isSuper ? semuaInstansi : (user?.instansis || []);
 
-  if (!user || user.role === 'superadmin') return null;
-  if (instansis.length <= 1) {
+  useEffect(() => {
+    if (!isSuper) return;
+    listInstansi().then(setSemuaInstansi).catch(() => {});
+  }, [isSuper]);
+
+  if (!user) return null;
+  if (!isSuper && instansis.length <= 1) {
     if (!user.instansi?.nama) return null;
     return (
       <div className="mx-2 mt-2 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5">
@@ -87,10 +95,12 @@ function InstansiSwitcher({ user, onSwitch }) {
       </div>
     );
   }
+  if (isSuper && semuaInstansi.length === 0) return null;
 
   async function handleChange(e) {
-    const nextId = Number(e.target.value);
-    if (!nextId || nextId === user.instansi_id || busy) return;
+    const val = e.target.value;
+    const nextId = val === '' ? null : Number(val);
+    if (busy || nextId === (user.instansi_id || null)) return;
     setBusy(true);
     try {
       await onSwitch(nextId);
@@ -103,7 +113,7 @@ function InstansiSwitcher({ user, onSwitch }) {
   return (
     <div className="mx-2 mt-2 rounded-xl border border-gold-500/40 bg-surface px-2.5 py-1.5">
       <label className="block text-[9px] font-semibold uppercase tracking-widest text-gold-700">
-        Instansi Aktif ({instansis.length})
+        {isSuper ? 'Mode Instansi' : `Instansi Aktif (${instansis.length})`}
       </label>
       <select
         value={user.instansi_id || ''}
@@ -111,6 +121,11 @@ function InstansiSwitcher({ user, onSwitch }) {
         disabled={busy}
         className="mt-0.5 w-full cursor-pointer truncate bg-transparent text-xs font-semibold text-text-primary focus:outline-none"
       >
+        {isSuper && (
+          <option value="" className="bg-surface-card text-text-primary">
+            Semua Instansi
+          </option>
+        )}
         {instansis.map((inst) => (
           <option key={inst.id} value={inst.id} className="bg-surface-card text-text-primary">
             {inst.nama}
@@ -183,6 +198,7 @@ const NAV = {
     { to: '/instansi', label: 'Instansi', icon: I.building },
     { to: '/admin', label: 'Admin', icon: I.user },
     { to: '/rekap', label: 'Rekap', icon: I.file },
+    { to: '/izin-manual', label: 'Izin / Sakit / Alpa', icon: I.file },
     { to: '/arsip-laporan', label: 'Arsip Laporan', icon: I.history },
     { to: '/perangkat', label: 'Perangkat & Anomali', icon: I.pin },
     { to: '/monitor', label: 'Monitor', icon: I.bell },
@@ -196,7 +212,6 @@ const NAV = {
     { to: '/siswa', label: 'Data Siswa', icon: I.user },
     { to: '/jadwal', label: 'Jadwal Kerja', icon: I.history },
     { to: '/jadwal-pelajaran', label: 'Jadwal Pelajaran', icon: I.calendar },
-    { to: '/izin-manual', label: 'Izin / Sakit / Alpa', icon: I.file },
     { to: '/data-absensi', label: 'Data Absensi', icon: I.history },
     { to: '/monitor', label: 'Monitor', icon: I.bell },
     { to: '/laporan', label: 'Laporan', icon: I.chart },
@@ -213,6 +228,16 @@ const NAV = {
     { to: '/riwayat', label: 'Riwayat', icon: I.history },
   ],
 };
+
+const NAV_INSTANSI = [
+  { to: '/guru-pegawai', label: 'Guru & Pegawai', icon: I.user },
+  { to: '/mapel', label: 'Mata Pelajaran', icon: I.book },
+  { to: '/kelas', label: 'Kelas', icon: I.cap },
+  { to: '/siswa', label: 'Data Siswa', icon: I.user },
+  { to: '/jadwal', label: 'Jadwal Kerja', icon: I.history },
+  { to: '/jadwal-pelajaran', label: 'Jadwal Pelajaran', icon: I.calendar },
+  { to: '/data-absensi', label: 'Data Absensi', icon: I.history },
+];
 
 const ROLE_LABEL = {
   superadmin: 'Superadmin',
@@ -249,6 +274,7 @@ function SidebarItem({ to, icon, label, onNavigate }) {
 
 function SidebarContent({ role, user, onSwitchInstansi, onLogout, onNavigate }) {
   const items = NAV[role] || [];
+  const itemsInstansi = role === 'superadmin' && user?.instansi_id ? NAV_INSTANSI : [];
   const [openPengaturan, setOpenPengaturan] = useState(false);
   const { theme, toggle } = useTheme();
 
@@ -286,6 +312,25 @@ function SidebarContent({ role, user, onSwitchInstansi, onLogout, onNavigate }) 
             />
           ))}
         </nav>
+
+        {itemsInstansi.length > 0 && (
+          <>
+            <p className="truncate px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-gold-700">
+              Menu Instansi{user?.instansi?.nama ? ` — ${user.instansi.nama}` : ''}
+            </p>
+            <nav className="flex flex-col gap-0.5">
+              {itemsInstansi.map((link) => (
+                <SidebarItem
+                  key={link.to}
+                  to={link.to}
+                  icon={link.icon}
+                  label={link.label}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </nav>
+          </>
+        )}
 
         {/* Pengaturan (collapsible) */}
         <button

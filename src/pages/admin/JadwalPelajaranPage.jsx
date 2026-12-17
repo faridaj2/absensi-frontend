@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, SelectInput, TimeField, Modal } from '../../components/ui';
 import {
@@ -459,63 +460,63 @@ export default function JadwalPelajaranPage() {
           <>
             {/* Desktop: tabel */}
             <div className="hidden overflow-x-auto rounded-xl border border-border-subtle md:block">
-              <table className="w-full text-sm">
-                <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Jam</th>
-                    <th className="px-4 py-3 font-medium">Kegiatan</th>
-                    <th className="px-4 py-3 font-medium">Guru</th>
-                    <th className="px-4 py-3 font-medium">Kelas</th>
-                    <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-subtle/50">
+              <DataTable className="w-full text-sm">
+                <THead>
+                  <TRow>
+                    <TCol className="px-4 py-3 font-medium">Jam</TCol>
+                    <TCol className="px-4 py-3 font-medium">Kegiatan</TCol>
+                    <TCol className="px-4 py-3 font-medium">Guru</TCol>
+                    <TCol className="px-4 py-3 font-medium">Kelas</TCol>
+                    <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                  </TRow>
+                </THead>
+                <TBody>
                   {timelineGroups.map((group) => {
                     if (group.type === 'istirahat') {
                       return group.items.map(ist => (
-                        <tr key={`i-${ist.id}`} className="border-t-2 border-border-subtle bg-brand-100/40">
-                          <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-brand-900">
+                        <TRow key={`i-${ist.id}`} className="border-t-2 border-border-subtle bg-brand-100/40">
+                          <TCell className="whitespace-nowrap px-4 py-3 text-xs font-semibold text-brand-900">
                             {ist.jam_mulai?.substring(0,5)} – {ist.jam_selesai?.substring(0,5)}
-                          </td>
-                          <td className="px-4 py-3 font-medium text-brand-900" colSpan={3}>
+                          </TCell>
+                          <TCell className="px-4 py-3 font-medium text-brand-900" colSpan={3}>
                             ☕ {ist.label || 'Istirahat'}
-                          </td>
-                          <td className="px-4 py-3 text-right">
+                          </TCell>
+                          <TCell className="px-4 py-3 text-right">
                             <Button variant="ghost" size="sm" onClick={() => removeIstirahat(ist)}>Hapus</Button>
-                          </td>
-                        </tr>
+                          </TCell>
+                        </TRow>
                       ));
                     }
 
                     return group.items.map((row, index) => (
-                      <tr key={`p-${row.id}`} className={index === 0 ? "border-t-2 border-border-subtle" : ""}>
+                      <TRow key={`p-${row.id}`} className={index === 0 ? "border-t-2 border-border-subtle" : ""}>
                         {index === 0 && (
-                          <td className="whitespace-nowrap px-4 py-3 align-top font-medium text-text-primary" rowSpan={group.items.length}>
+                          <TCell className="whitespace-nowrap px-4 py-3 align-top font-medium text-text-primary" rowSpan={group.items.length}>
                             <div className="flex flex-col">
                               {group.jam_ke ? <span className="text-xs font-bold text-brand-900 mb-1 tracking-wide">JAM {group.jam_ke}</span> : null}
                               {group.jam_mulai && group.jam_selesai ? <span className="text-xs text-text-muted">{group.jam_mulai.substring(0,5)} - {group.jam_selesai.substring(0,5)}</span> : (!group.jam_ke ? '-' : null)}
                             </div>
-                          </td>
+                          </TCell>
                         )}
-                        <td className="px-4 py-3 text-text-primary">{row.mapel?.nama_mapel || '-'}</td>
-                        <td className="px-4 py-3">
+                        <TCell className="px-4 py-3 text-text-primary">{row.mapel?.nama_mapel || '-'}</TCell>
+                        <TCell className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <AvatarInitial name={row.guru?.name} />
                             <span className="text-text-muted">{row.guru?.name || '-'}</span>
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-text-muted">{row.kelas_nama || row.kelas_id}</td>
-                        <td className="px-4 py-3">
+                        </TCell>
+                        <TCell className="px-4 py-3 text-text-muted">{row.kelas_nama || row.kelas_id}</TCell>
+                        <TCell className="px-4 py-3">
                           <div className="flex justify-end gap-2">
                             <Button variant="secondary" size="sm" onClick={() => openEdit(row)}>Edit</Button>
                             <Button variant="ghost" size="sm" onClick={() => remove(row)}>Hapus</Button>
                           </div>
-                        </td>
-                      </tr>
+                        </TCell>
+                      </TRow>
                     ));
                   })}
-                </tbody>
-              </table>
+                </TBody>
+              </DataTable>
             </div>
 
             {/* Mobile: list card */}

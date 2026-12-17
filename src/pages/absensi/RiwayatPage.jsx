@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, StatusBadge } from '../../components/ui';
 import { riwayatAbsensi } from '../../services/absensiService';
@@ -48,30 +49,30 @@ export default function RiwayatPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada riwayat.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Tanggal</th>
-                  <th className="px-4 py-3 font-medium">Jenis</th>
-                  <th className="px-4 py-3 font-medium">Waktu</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Tanggal</TCol>
+                  <TCol className="px-4 py-3 font-medium">Jenis</TCol>
+                  <TCol className="px-4 py-3 font-medium">Waktu</TCol>
+                  <TCol className="px-4 py-3 font-medium">Status</TCol>
+                  <TCol className="px-4 py-3 font-medium">Keterangan</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 font-medium text-text-primary">{formatTanggal(r.tanggal)}</td>
-                    <td className="px-4 py-3 text-text-muted capitalize">{r.jenis || '-'}</td>
-                    <td className="px-4 py-3 text-text-muted">{formatWaktu(r.waktu_absen)}</td>
-                    <td className="px-4 py-3">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 font-medium text-text-primary">{formatTanggal(r.tanggal)}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted capitalize">{r.jenis || '-'}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{formatWaktu(r.waktu_absen)}</TCell>
+                    <TCell className="px-4 py-3">
                       {r.status ? <StatusBadge status={r.status} /> : <span className="text-text-muted">-</span>}
-                    </td>
-                    <td className="px-4 py-3 text-text-muted capitalize">{r.keterangan || '-'}</td>
-                  </tr>
+                    </TCell>
+                    <TCell className="px-4 py-3 text-text-muted capitalize">{r.keterangan || '-'}</TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

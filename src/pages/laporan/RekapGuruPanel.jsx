@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useMemo, useState } from 'react';
 import { Card, Button } from '../../components/ui';
 import { laporanRekapGuru } from '../../services/laporanService';
@@ -151,45 +152,45 @@ export default function RekapGuruPanel({ dari, sampai, instansiId, guruId }) {
                 </button>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-surface text-left text-[10px] uppercase tracking-wide text-text-muted">
-                    <tr>
-                      <th className="px-3 py-2">No</th>
-                      <th className="px-3 py-2">Nama Guru</th>
-                      <th className="px-3 py-2 text-center">Hadir</th>
-                      <th className="px-3 py-2 text-center">Izin</th>
-                      <th className="px-3 py-2 text-center">Sakit</th>
-                      <th className="px-3 py-2 text-center">Alpa</th>
-                      <th className="px-3 py-2 text-center">Total JP</th>
-                      <th className="px-3 py-2 text-center">Realisasi JP</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <DataTable className="w-full text-sm">
+                  <THead>
+                    <TRow>
+                      <TCol className="px-3 py-2">No</TCol>
+                      <TCol className="px-3 py-2">Nama Guru</TCol>
+                      <TCol className="px-3 py-2 text-center">Hadir</TCol>
+                      <TCol className="px-3 py-2 text-center">Izin</TCol>
+                      <TCol className="px-3 py-2 text-center">Sakit</TCol>
+                      <TCol className="px-3 py-2 text-center">Alpa</TCol>
+                      <TCol className="px-3 py-2 text-center">Total JP</TCol>
+                      <TCol className="px-3 py-2 text-center">Realisasi JP</TCol>
+                    </TRow>
+                  </THead>
+                  <TBody>
                     {guruList.map((g, i) => (
-                      <tr key={g.id} className="border-t border-border-subtle">
-                        <td className="px-3 py-2 text-text-muted">{i + 1}</td>
-                        <td className="px-3 py-2 font-medium text-text-primary">{g.nama}</td>
-                        <td className="px-3 py-2 text-center">{g.stat.hadir}</td>
-                        <td className="px-3 py-2 text-center">{g.stat.izin}</td>
-                        <td className="px-3 py-2 text-center">{g.stat.sakit}</td>
-                        <td className="px-3 py-2 text-center">{g.stat.alpa}</td>
-                        <td className="px-3 py-2 text-center font-semibold">{g.jp_jadwal}</td>
-                        <td className="px-3 py-2 text-center">{g.jp_realisasi}</td>
-                      </tr>
+                      <TRow key={g.id} className="border-t border-border-subtle">
+                        <TCell className="px-3 py-2 text-text-muted">{i + 1}</TCell>
+                        <TCell className="px-3 py-2 font-medium text-text-primary">{g.nama}</TCell>
+                        <TCell className="px-3 py-2 text-center">{g.stat.hadir}</TCell>
+                        <TCell className="px-3 py-2 text-center">{g.stat.izin}</TCell>
+                        <TCell className="px-3 py-2 text-center">{g.stat.sakit}</TCell>
+                        <TCell className="px-3 py-2 text-center">{g.stat.alpa}</TCell>
+                        <TCell className="px-3 py-2 text-center font-semibold">{g.jp_jadwal}</TCell>
+                        <TCell className="px-3 py-2 text-center">{g.jp_realisasi}</TCell>
+                      </TRow>
                     ))}
-                  </tbody>
+                  </TBody>
                   <tfoot>
-                    <tr className="border-t-2 border-border-strong bg-surface font-semibold">
-                      <td className="px-3 py-2 text-center" colSpan={2}>JUMLAH</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.hadir, 0)}</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.izin, 0)}</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.sakit, 0)}</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.alpa, 0)}</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.jp_jadwal, 0)}</td>
-                      <td className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.jp_realisasi, 0)}</td>
-                    </tr>
+                    <TRow className="border-t-2 border-border-strong bg-surface font-semibold">
+                      <TCell className="px-3 py-2 text-center" colSpan={2}>JUMLAH</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.hadir, 0)}</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.izin, 0)}</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.sakit, 0)}</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.stat.alpa, 0)}</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.jp_jadwal, 0)}</TCell>
+                      <TCell className="px-3 py-2 text-center">{guruList.reduce((a, b) => a + b.jp_realisasi, 0)}</TCell>
+                    </TRow>
                   </tfoot>
-                </table>
+                </DataTable>
               </div>
               <div className="border-t border-border-subtle px-3 py-1.5 text-[11px] text-text-muted">
                 Angka = total JP yang diisi hari itu · <b>H</b> = hadir tapi tidak mengajar · <b>I</b>=Izin, <b>S</b>=Sakit, <b>A</b>=Alpa, <b>L</b>=Libur
@@ -207,25 +208,25 @@ export default function RekapGuruPanel({ dari, sampai, instansiId, guruId }) {
                 </button>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-surface text-text-muted">
-                    <tr>
-                      <th className="sticky left-0 z-10 bg-surface px-2 py-2 text-left">Nama</th>
+                <DataTable className="w-full text-xs">
+                  <THead>
+                    <TRow>
+                      <TCol className="sticky left-0 z-10 bg-surface px-2 py-2 text-left">Nama</TCol>
                       {tanggalList.map((t) => (
-                        <th key={t.tanggal} className={`px-1 py-1 text-center ${t.is_libur ? 'bg-status-danger-bg' : ''}`}>
+                        <TCol key={t.tanggal} className={`px-1 py-1 text-center ${t.is_libur ? 'bg-status-danger-bg' : ''}`}>
                           <div className="text-[10px] font-bold">{formatTanggal(t.tanggal)}</div>
                           <div className="text-[9px] font-normal">{HARI_LABEL[t.hari]}</div>
-                        </th>
+                        </TCol>
                       ))}
-                      <th className="px-2 py-2 text-center text-[10px] uppercase tracking-wide">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      <TCol className="px-2 py-2 text-center text-[10px] uppercase tracking-wide">Total</TCol>
+                    </TRow>
+                  </THead>
+                  <TBody>
                     {guruList.map((g) => {
                       const totalRow = tanggalList.reduce((a, t) => a + (jpMatrix.get(`${g.id}|${t.tanggal}`) || 0), 0);
                       return (
-                      <tr key={g.id} className="border-t border-border-subtle">
-                        <td className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-2 py-1.5 font-medium text-text-primary">{g.nama}</td>
+                      <TRow key={g.id} className="border-t border-border-subtle">
+                        <TCell className="sticky left-0 z-10 whitespace-nowrap bg-surface-card px-2 py-1.5 font-medium text-text-primary">{g.nama}</TCell>
                         {tanggalList.map((t) => {
                           const k = g.harian?.[t.tanggal] || '-';
                           const jp = jpMatrix.get(`${g.id}|${t.tanggal}`) || 0;
@@ -239,40 +240,40 @@ export default function RekapGuruPanel({ dari, sampai, instansiId, guruId }) {
                           // Jika ada JP realisasi, tampilkan jumlah JP
                           if (jp > 0) {
                             return (
-                              <td key={t.tanggal} className="px-1 py-1.5 text-center font-bold text-status-success-text">
+                              <TCell key={t.tanggal} className="px-1 py-1.5 text-center font-bold text-status-success-text">
                                 {jp}
-                              </td>
+                              </TCell>
                             );
                           }
                           if (k === 'H') {
                             return (
-                              <td key={t.tanggal} className="px-1 py-1.5 text-center font-semibold text-status-info-text">
+                              <TCell key={t.tanggal} className="px-1 py-1.5 text-center font-semibold text-status-info-text">
                                 H
-                              </td>
+                              </TCell>
                             );
                           }
                           return (
-                            <td key={t.tanggal} className={`px-1 py-1.5 text-center font-semibold ${color}`}>{k}</td>
+                            <TCell key={t.tanggal} className={`px-1 py-1.5 text-center font-semibold ${color}`}>{k}</TCell>
                           );
                         })}
-                        <td className="px-2 py-1.5 text-center font-bold text-text-primary">{totalRow}</td>
-                      </tr>
+                        <TCell className="px-2 py-1.5 text-center font-bold text-text-primary">{totalRow}</TCell>
+                      </TRow>
                       );
                     })}
-                  </tbody>
+                  </TBody>
                   <tfoot>
-                    <tr className="border-t-2 border-border-strong bg-surface font-bold">
-                      <td className="sticky left-0 z-10 bg-surface px-2 py-1.5">JUMLAH</td>
+                    <TRow className="border-t-2 border-border-strong bg-surface font-bold">
+                      <TCell className="sticky left-0 z-10 bg-surface px-2 py-1.5">JUMLAH</TCell>
                       {tanggalList.map((t) => {
                         const dayTotal = guruList.reduce((a, g) => a + (jpMatrix.get(`${g.id}|${t.tanggal}`) || 0), 0);
-                        return <td key={t.tanggal} className="px-1 py-1.5 text-center text-status-success-text">{dayTotal || ''}</td>;
+                        return <TCell key={t.tanggal} className="px-1 py-1.5 text-center text-status-success-text">{dayTotal || ''}</TCell>;
                       })}
-                      <td className="px-2 py-1.5 text-center text-text-primary">
+                      <TCell className="px-2 py-1.5 text-center text-text-primary">
                         {guruList.reduce((a, g) => a + tanggalList.reduce((b, t) => b + (jpMatrix.get(`${g.id}|${t.tanggal}`) || 0), 0), 0)}
-                      </td>
-                    </tr>
+                      </TCell>
+                    </TRow>
                   </tfoot>
-                </table>
+                </DataTable>
               </div>
             </Card>
           )}

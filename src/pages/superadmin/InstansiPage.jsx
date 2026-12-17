@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { PageHeader, Card, Button, Field, TextInput, SelectInput, Modal } from '../../components/ui';
 import {
@@ -186,39 +187,39 @@ export default function InstansiPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada data.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nama</th>
-                  <th className="px-4 py-3 font-medium">Jenis</th>
-                  <th className="px-4 py-3 font-medium">Alamat</th>
-                  <th className="px-4 py-3 font-medium">Mode Siswa</th>
-                  <th className="px-4 py-3 font-medium">Lokasi</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[640px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Nama</TCol>
+                  <TCol className="px-4 py-3 font-medium">Jenis</TCol>
+                  <TCol className="px-4 py-3 font-medium">Alamat</TCol>
+                  <TCol className="px-4 py-3 font-medium">Mode Siswa</TCol>
+                  <TCol className="px-4 py-3 font-medium">Lokasi</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 font-medium text-text-primary">{r.nama}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.jenis}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.alamat || '-'}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.mode_absensi_siswa}</td>
-                    <td className="px-4 py-3 text-xs text-text-muted">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 font-medium text-text-primary">{r.nama}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.jenis}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.alamat || '-'}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.mode_absensi_siswa}</TCell>
+                    <TCell className="px-4 py-3 text-xs text-text-muted">
                       {r.latitude != null && r.longitude != null
                         ? `${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}`
                         : '-'}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TCell>
+                    <TCell className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <Button variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                         <Button variant="ghost" size="sm" onClick={() => remove(r)}>Hapus</Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>

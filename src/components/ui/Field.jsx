@@ -1,28 +1,52 @@
+import { Input, Label, ListBox, ListBoxItem, Select, TextField } from '@heroui/react';
+
 export function Field({ label, children }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-text-primary">{label}</span>
+    <div className="flex flex-col gap-1.5">
+      {label && <Label className="text-sm font-medium text-text-primary">{label}</Label>}
       {children}
-    </label>
+    </div>
   );
 }
 
-const inputCls =
-  'w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 hover:border-brand-200 focus:border-brand-500 focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:opacity-60';
-
 export function TextInput({ className = '', ...props }) {
-  return <input {...props} className={`${inputCls} ${className}`} />;
+  return (
+    <TextField fullWidth className={className}>
+      <Input {...props} />
+    </TextField>
+  );
 }
 
-export function SelectInput({ options = [], placeholder, className = '', ...props }) {
+const SEMUA = '__semua__';
+
+export function SelectInput({ options = [], placeholder, className = '', value, onChange, disabled, name, ...props }) {
+  const selected = value === '' || value == null ? SEMUA : String(value);
+
   return (
-    <select {...props} className={`${inputCls} cursor-pointer ${className}`}>
-      {placeholder && <option value="">{placeholder}</option>}
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <Select
+      fullWidth
+      isDisabled={disabled}
+      selectedKey={selected}
+      onSelectionChange={(key) => {
+        onChange?.({ target: { name, value: key === SEMUA ? '' : String(key) } });
+      }}
+      className={className}
+      {...props}
+    >
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          {placeholder && <ListBoxItem id={SEMUA}>{placeholder}</ListBoxItem>}
+          {options.map((o) => (
+            <ListBoxItem key={String(o.value)} id={String(o.value)}>
+              {o.label}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }

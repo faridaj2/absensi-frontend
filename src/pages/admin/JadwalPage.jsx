@@ -1,3 +1,4 @@
+import { DataTable, TBody, TCell, TCol, THead, TRow } from '../../components/ui/Table';
 import { useEffect, useState } from 'react';
 import { PageHeader, Card, Button, Field, SelectInput, TimeField, TextInput, Modal } from '../../components/ui';
 import { hapusJadwal, listJadwal, simpanJadwal, updateJadwal } from '../../services/masterDataService';
@@ -91,35 +92,35 @@ export default function JadwalPage() {
           <p className="py-8 text-center text-sm text-text-muted">Belum ada data.</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full min-w-[480px] text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Hari</th>
-                  <th className="px-4 py-3 font-medium">Jam Masuk</th>
-                  <th className="px-4 py-3 font-medium">Jam Pulang</th>
-                  <th className="px-4 py-3 font-medium">Toleransi</th>
-                  <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
+            <DataTable className="w-full min-w-[480px] text-sm">
+              <THead>
+                <TRow>
+                  <TCol className="px-4 py-3 font-medium">Hari</TCol>
+                  <TCol className="px-4 py-3 font-medium">Jam Masuk</TCol>
+                  <TCol className="px-4 py-3 font-medium">Jam Pulang</TCol>
+                  <TCol className="px-4 py-3 font-medium">Toleransi</TCol>
+                  <TCol className="px-4 py-3 text-right font-medium">Aksi</TCol>
+                </TRow>
+              </THead>
+              <TBody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border-subtle">
-                    <td className="px-4 py-3 font-medium text-text-primary">
+                  <TRow key={r.id} className="border-t border-border-subtle">
+                    <TCell className="px-4 py-3 font-medium text-text-primary">
                       {HARI[r.hari] || r.hari}
-                    </td>
-                    <td className="px-4 py-3 text-text-muted">{r.jam_masuk}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.jam_pulang}</td>
-                    <td className="px-4 py-3 text-text-muted">{r.toleransi_menit ?? 15} Menit</td>
-                    <td className="px-4 py-3 text-right">
+                    </TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.jam_masuk}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.jam_pulang}</TCell>
+                    <TCell className="px-4 py-3 text-text-muted">{r.toleransi_menit ?? 15} Menit</TCell>
+                    <TCell className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>Edit</Button>
                       <Button variant="ghost" size="sm" onClick={() => remove(r)}>
                         Hapus
                       </Button>
-                    </td>
-                  </tr>
+                    </TCell>
+                  </TRow>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </DataTable>
           </div>
         )}
       </Card>
